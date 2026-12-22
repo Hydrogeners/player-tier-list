@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Player Tier List</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --surface: #181b22;
+    --surface-2: #222630;
+    --border: #2c313d;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --pill-bg: #262a34;
+    --pill-border: #3a404f;
+    --pill-hover: #323846;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 28px 40px;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .title-block p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  input[type="text"].search {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    width: 185px;
+    outline: none;
+  }
+
+  input[type="text"].search:focus {
+    border-color: #60a5fa;
+  }
+
+  button.btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  button.btn:hover {
+    background: #2c313f;
+    border-color: #464e62;
+  }
+
+  button.btn.primary {
+    background: #2563eb;
+    border-color: #3b82f6;
+  }
+
+  button.btn.primary:hover {
+    background: #1d4ed8;
+  }
+
+  .tiers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tier-row {
+    display: flex;
+    min-height: 82px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .tier-label {
+    width: 86px;
+    min-width: 86px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: #0b0d12;
+    font-weight: 800;
+    font-size: 28px;
+    padding: 8px 6px;
+    text-align: center;
+    word-break: break-word;
+    user-select: none;
+    cursor: pointer;
+  }
+
+  .tier-label-text {
+    line-height: 1.1;
+    max-width: 100%;
+  }
+
+  .tier-actions {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: none;
+    gap: 3px;
+  }
+
+  .tier-row:hover .tier-actions {
+    display: flex;
+  }
+
+  .tier-action-btn {
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .tier-action-btn:hover {
+    background: rgba(0, 0, 0, 0.65);
+  }
+
+  .tier-color-input {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tier-row:hover .tier-color-input {
+    opacity: 0.9;
+    pointer-events: auto;
+  }
+
+  .tier-drop {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 8px;
+    padding: 12px;
+    min-height: 82px;
+    transition: background 0.12s, box-shadow 0.12s;
+  }
+
+  .tier-drop.drag-over,
+  .unranked-box.drag-over {
+    background: rgba(96, 165, 250, 0.1);
+    box-shadow: inset 0 0 0 2px #60a5fa;
+  }
+
+  .add-tier-bar {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .add-tier-bar input[type="text"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 13px;
+    width: 160px;
+    outline: none;
+  }
+
+  .add-tier-bar input[type="color"] {
+    width: 34px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    cursor: pointer;
+  }
+
+  .unranked-section {
+    margin-top: 26px;
+  }
+
+  .unranked-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .unranked-header h2 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .unranked-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    min-height: 110px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+  }
+
+  .player-pill {
+    background: var(--pill-bg);
+    border: 1px solid var(--pill-border);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: grab;
+    user-select: none;
+    transition: background 0.1s, transform 0.1s, border-color 0.1s;
+  }
+
+  .player-pill:hover {
+    background: var(--pill-hover);
+    border-color: #525b70;
+  }
+
+  .player-pill:active {
+    cursor: grabbing;
+    transform: scale(0.97);
+  }
+
+  .player-pill.dragging {
+    opacity: 0.4;
+  }
+
+  .player-pill.hidden {
+    display: none;
+  }
+
+  .tip {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1f2937;
+    border: 1px solid #374151;
+    color: #f9fafb;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-block">
+      <h1>Player Tier List</h1>
+      <p id="subtitle">S–E · Drag players into tiers · Your layout saves automatically</p>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="search" placeholder="Search players..." />
+      <button class="btn" id="resetBtn">Reset</button>
+      <button class="btn" id="exportBtn">Export</button>
+      <button class="btn" id="importBtn">Import</button>
+      <button class="btn" id="shareBtn">Share</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none" />
+    </div>
+  </header>
+
+  <div class="tiers" id="tiersContainer"></div>
+
+  <div class="add-tier-bar">
+    <input type="text" id="newTierName" placeholder="New tier name (e.g. F, S+)" maxlength="16" />
+    <input type="color" id="newTierColor" value="#c084fc" title="Tier color" />
+    <button class="btn primary" id="addTierBtn">+ Add Tier</button>
+  </div>
+
+  <div class="unranked-section">
+    <div class="unranked-header">
+      <h2>Unranked Players</h2>
+    </div>
+    <div class="unranked-box" id="unrankedBox" data-tier="unranked"></div>
+    <p class="tip">Tip: drag players between tiers. Double-click a player to remove it back to Unranked. Click a tier label to rename it.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "player_tier_list_v2";
+
+const DEFAULT_PLAYERS = [
+  "UraniumCheese", "Augusto", "brainysmurfs", "Valeburger!", "Monke", "Brick",
+  "Billiongape", "Organ", "Ssammyk", "Sinister", "Esper", "Jjcho", "straightnt", "Saeed",
+  "Lucifer", "Addy", "Zed", "Rica", "Gdrix", "Wateryrunes", "Navyblue", "Winter",
+  "Risu", "Revenue", "Spark", "Yam", "Flair", "Droos", "Galaxy", "Lincoln", "Midas",
+  "Billy", "Fleur", "Anormalnpc", "Kruger", "Giulia", "Boiggi", "Noyer", "Adex",
+  "Supa", "Pendu", "Luki", "Kacpi", "Blefft", "JaMorant", "Scrabbo", "Baligslav", "Vitek",
+  "Batneen", "Uebatar", "Savv", "Arto", "DieB", "QAQ", "Sky", "Cow", "Zcs12vde",
+  "Bee", "Riga", "Wert", "Siganviendo", "Gato", "LWE", "Goldkiller", "Duolingo",
+  "Jard", "Sarialex", "Hydro", "Nurse", "Asd", "Miko", "Asim", "Lebron",
+  "AbediPele", "Finn", "Grenada", "Northern", "Infernum", "MichealTwelve", "Caio"
+];
+
+const DEFAULT_TIERS = [
+  { id: "tier-S", name: "S", color: "#ff6b6b" },
+  { id: "tier-A", name: "A", color: "#ffb84d" },
+  { id: "tier-B", name: "B", color: "#ffe066" },
+  { id: "tier-C", name: "C", color: "#7ce87c" },
+  { id: "tier-D", name: "D", color: "#66b3ff" },
+  { id: "tier-E", name: "E", color: "#b197fc" }
+];
+
+function createDefaultState() {
+  return {
+    tiers: DEFAULT_TIERS.map(t => ({ ...t })),
+    placements: Object.fromEntries(DEFAULT_PLAYERS.map(p => [p, "unranked"]))
+  };
+}
+
+let state = loadState();
+let draggedPlayer = null;
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+function loadState() {
+  // Check URL hash first for shared layouts
+  if (window.location.hash.startsWith("#layout=")) {
+    try {
+      const encoded = window.location.hash.slice(8);
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+      if (parsed && Array.isArray(parsed.tiers) && parsed.placements) {
+        for (const p of DEFAULT_PLAYERS) {
+          if (!(p in parsed.placements)) parsed.placements[p] = "unranked";
+        }
+        return parsed;
+      }
+    } catch (_) {}
+  }
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.tiers) && parsed.placements) {
+        for (const p of DEFAULT_PLAYERS) {
+          if (!(p in parsed.placements)) parsed.placements[p] = "unranked";
+        }
+        return parsed;
+      }
+    }
+  } catch (_) {}
+
+  return createDefaultState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (_) {}
+}
+
+function getContrastColor(hex) {
+  const clean = hex.replace("#", "");
+  if (clean.length !== 6) return "#0b0d12";
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.5 ? "#0b0d12" : "#f9fafb";
+}
+
+function createPlayerPill(name, query) {
+  const el = document.createElement("div");
+  el.className = "player-pill";
+  el.textContent = name;
+  el.draggable = true;
+  el.dataset.player = name;
+
+  if (query && !name.toLowerCase().includes(query)) {
+    el.classList.add("hidden");
+  }
+
+  el.addEventListener("dragstart", () => {
+    draggedPlayer = name;
+    el.classList.add("dragging");
+  });
+
+  el.addEventListener("dragend", () => {
+    draggedPlayer = null;
+    el.classList.remove("dragging");
+  });
+
+  el.addEventListener("dblclick", () => {
+    state.placements[name] = "unranked";
+    saveState();
+    render();
+  });
+
+  return el;
+}
+
+function attachDropTarget(el, tierId) {
+  el.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    el.classList.add("drag-over");
+  });
+
+  el.addEventListener("dragleave", () => {
+    el.classList.remove("drag-over");
+  });
+
+  el.addEventListener("drop", (e) => {
+    e.preventDefault();
+    el.classList.remove("drag-over");
+    if (!draggedPlayer) return;
+    state.placements[draggedPlayer] = tierId;
+    saveState();
+    render();
+  });
+}
+
+function render() {
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const tiersContainer = document.getElementById("tiersContainer");
+  tiersContainer.innerHTML = "";
+
+  const validTierIds = new Set(state.tiers.map(t => t.id));
+
+  for (const [player, tid] of Object.entries(state.placements)) {
+    if (tid !== "unranked" && !validTierIds.has(tid)) {
+      state.placements[player] = "unranked";
+    }
+  }
+
+  // Update subtitle range
+  const subtitle = document.getElementById("subtitle");
+  if (state.tiers.length >= 2) {
+    subtitle.textContent = `${state.tiers[0].name}–${state.tiers[state.tiers.length - 1].name} · Drag players into tiers · Your layout saves automatically`;
+  } else {
+    subtitle.textContent = "Drag players into tiers · Your layout saves automatically";
+  }
+
+  for (const tier of state.tiers) {
+    const row = document.createElement("div");
+    row.className = "tier-row";
+
+    const label = document.createElement("div");
+    label.className = "tier-label";
+    label.style.background = tier.color;
+    label.style.color = getContrastColor(tier.color);
+    label.title = "Click to rename tier";
+
+    const textSpan = document.createElement("span");
+    textSpan.className = "tier-label-text";
+    textSpan.textContent = tier.name;
+    label.appendChild(textSpan);
+
+    label.addEventListener("click", (e) => {
+      if (e.target.closest(".tier-actions") || e.target.classList.contains("tier-color-input")) return;
+      const next = prompt("Rename tier:", tier.name);
+      if (next !== null && next.trim()) {
+        tier.name = next.trim();
+        saveState();
+        render();
+      }
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "tier-actions";
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "tier-action-btn";
+    delBtn.textContent = "×";
+    delBtn.title = "Delete tier";
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      for (const [p, tid] of Object.entries(state.placements)) {
+        if (tid === tier.id) state.placements[p] = "unranked";
+      }
+      state.tiers = state.tiers.filter(t => t.id !== tier.id);
+      saveState();
+      render();
+    });
+    actions.appendChild(delBtn);
+    label.appendChild(actions);
+
+    const colorInput = document.createElement("input");
+    colorInput.type = "color";
+    colorInput.className = "tier-color-input";
+    colorInput.value = tier.color;
+    colorInput.title = "Change tier color";
+    colorInput.addEventListener("input", (e) => {
+      tier.color = e.target.value;
+      label.style.background = tier.color;
+      label.style.color = getContrastColor(tier.color);
+      saveState();
+    });
+    label.appendChild(colorInput);
+
+    const drop = document.createElement("div");
+    drop.className = "tier-drop";
+    drop.dataset.tier = tier.id;
+    attachDropTarget(drop, tier.id);
+
+    for (const [player, tid] of Object.entries(state.placements)) {
+      if (tid === tier.id) {
+        drop.appendChild(createPlayerPill(player, query));
+      }
+    }
+
+    row.appendChild(label);
+    row.appendChild(drop);
+    tiersContainer.appendChild(row);
+  }
+
+  const unrankedBox = document.getElementById("unrankedBox");
+  unrankedBox.innerHTML = "";
+  for (const [player, tid] of Object.entries(state.placements)) {
+    if (tid === "unranked") {
+      unrankedBox.appendChild(createPlayerPill(player, query));
+    }
+  }
+}
+
+// Wire unranked drop target once
+attachDropTarget(document.getElementById("unrankedBox"), "unranked");
+
+// Search
+document.getElementById("searchInput").addEventListener("input", () => render());
+
+// Add custom tier
+document.getElementById("addTierBtn").addEventListener("click", () => {
+  const nameInput = document.getElementById("newTierName");
+  const colorInput = document.getElementById("newTierColor");
+  const name = nameInput.value.trim();
+  if (!name) {
+    nameInput.focus();
+    return;
+  }
+  const id = "tier-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+  state.tiers.push({ id, name, color: colorInput.value });
+  nameInput.value = "";
+  saveState();
+  render();
+  showToast(`Added tier "${name}"`);
+});
+
+document.getElementById("newTierName").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("addTierBtn").click();
+});
+
+// Reset
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset tiers and move all players back to Unranked?")) return;
+  state = createDefaultState();
+  window.location.hash = "";
+  saveState();
+  render();
+  showToast("Layout reset");
+});
+
+// Export
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "player-tier-list.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Exported JSON");
+});
+
+// Import
+document.getElementById("importBtn").addEventListener("click", () => {
+  document.getElementById("importFile").click();
+});
+
+document.getElementById("importFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed && Array.isArray(parsed.tiers) && parsed.placements) {
+        state = parsed;
+        saveState();
+        render();
+        showToast("Imported layout");
+      } else {
+        showToast("Invalid JSON file");
+      }
+    } catch (_) {
+      showToast("Failed to parse JSON");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+// Share
+document.getElementById("shareBtn").addEventListener("click", async () => {
+  try {
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    const url = `${window.location.origin}${window.location.pathname}#layout=${encoded}`;
+    window.location.hash = `layout=${encoded}`;
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(url);
+      showToast("Share link copied!");
+    } else {
+      showToast("URL updated — copy from address bar");
+    }
+  } catch (_) {
+    showToast("Could not create share link");
+  }
+});
+
+render();
+</script>
+</body>
+</html>
