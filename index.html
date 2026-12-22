@@ -633,6 +633,118 @@ function showToast(msg) {
   showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
 }
 
+function toBase64Url(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(str) {
+  const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function encodeCompactState(st) {
+  // Compact tuple: [tiers, rankedLists]
+  // Default tiers omit redundant keys when unchanged; players use numeric index into DEFAULT_PLAYERS
+  const defaultTierMap = new Map(DEFAULT_TIERS.map(t => [t.id, t]));
+  const playerIdx = new Map(DEFAULT_PLAYERS.map((p, i) => [p, i]));
+
+  const tiers = st.tiers.map(t => {
+    const def = defaultTierMap.get(t.id);
+    if (def && def.name === t.name && def.color.toLowerCase() === t.color.toLowerCase()) {
+      return t.id.replace("tier-", "");
+    }
+    return [t.name, t.color, t.id];
+  });
+
+  const ranked = st.tiers.map(t =>
+    (st.lists[t.id] || []).map(p => (playerIdx.has(p) ? playerIdx.get(p) : p))
+  );
+
+  // Also preserve custom players left in unranked (not in DEFAULT_PLAYERS)
+  const customUnranked = (st.lists.unranked || []).filter(p => !playerIdx.has(p));
+  // And removed default players
+  const present = getAllPlayers();
+  const removed = [];
+  DEFAULT_PLAYERS.forEach((p, i) => {
+    if (!present.has(p)) removed.push(i);
+  });
+
+  const payloadObj = [tiers, ranked];
+  if (customUnranked.length || removed.length) {
+    payloadObj.push(customUnranked);
+    if (removed.length) payloadObj.push(removed);
+  }
+
+  const jsonBytes = new TextEncoder().encode(JSON.stringify(payloadObj));
+
+  if (typeof CompressionStream !== "undefined") {
+    const cs = new CompressionStream("deflate-raw");
+    const writer = cs.writable.getWriter();
+    writer.write(jsonBytes);
+    writer.close();
+    const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+    return "z=" + toBase64Url(compressed);
+  }
+
+  return "c=" + toBase64Url(jsonBytes);
+}
+
+async function decodeCompactHash(hash) {
+  const raw = hash.slice(1);
+  let jsonBytes;
+
+  if (raw.startsWith("z=") && typeof DecompressionStream !== "undefined") {
+    const bytes = fromBase64Url(raw.slice(2));
+    const ds = new DecompressionStream("deflate-raw");
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    jsonBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+  } else if (raw.startsWith("c=")) {
+    jsonBytes = fromBase64Url(raw.slice(2));
+  } else {
+    return null;
+  }
+
+  const payload = JSON.parse(new TextDecoder().decode(jsonBytes));
+  if (!Array.isArray(payload) || payload.length < 2) return null;
+
+  const [rawTiers, rawRanked, customUnranked = [], removed = []] = payload;
+  const defaultTierMap = new Map(DEFAULT_TIERS.map(t => [t.id.replace("tier-", ""), t]));
+
+  const tiers = rawTiers.map((entry, idx) => {
+    if (typeof entry === "string" && defaultTierMap.has(entry)) {
+      return { ...defaultTierMap.get(entry) };
+    }
+    if (Array.isArray(entry)) {
+      return { name: entry[0], color: entry[1], id: entry[2] || `tier-c-${idx}` };
+    }
+    return { id: `tier-c-${idx}`, name: String(entry), color: "#c084fc" };
+  });
+
+  const lists = {};
+  const placed = new Set();
+
+  tiers.forEach((t, idx) => {
+    const arr = Array.isArray(rawRanked[idx]) ? rawRanked[idx] : [];
+    lists[t.id] = arr.map(v => (typeof v === "number" ? DEFAULT_PLAYERS[v] : v)).filter(Boolean);
+    lists[t.id].forEach(p => placed.add(p));
+  });
+
+  const removedSet = new Set(removed.map(i => DEFAULT_PLAYERS[i]));
+  lists.unranked = [
+    ...DEFAULT_PLAYERS.filter(p => !placed.has(p) && !removedSet.has(p)),
+    ...customUnranked.filter(p => !placed.has(p))
+  ];
+
+  return { tiers, lists };
+}
+
 function loadState() {
   if (window.location.hash.startsWith("#layout=")) {
     try {
@@ -1092,14 +1204,14 @@ document.getElementById("importFile").addEventListener("change", (e) => {
 
 document.getElementById("shareBtn").addEventListener("click", async () => {
   try {
-    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-    const url = `${window.location.origin}${window.location.pathname}#layout=${encoded}`;
-    window.location.hash = `layout=${encoded}`;
-    if (navigator.clipboard) {
+    const compactHash = await encodeCompactState(state);
+    const url = `${window.location.origin}${window.location.pathname}#${compactHash}`;
+    window.location.hash = compactHash;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(url);
-      showToast("Share link copied!");
+      showToast(`Short link copied! (${url.length} chars)`);
     } else {
-      showToast("URL updated — copy from address bar");
+      prompt("Copy your short share link:", url);
     }
   } catch (_) {
     showToast("Could not create share link");
@@ -1107,6 +1219,18 @@ document.getElementById("shareBtn").addEventListener("click", async () => {
 });
 
 render();
+
+// Load compact shared hash asynchronously if present
+if (window.location.hash.startsWith("#z=") || window.location.hash.startsWith("#c=")) {
+  decodeCompactHash(window.location.hash).then((parsed) => {
+    if (parsed) {
+      state = parsed;
+      saveState();
+      render();
+      showToast("Loaded shared tier list");
+    }
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>
