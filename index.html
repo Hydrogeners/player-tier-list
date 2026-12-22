@@ -878,6 +878,7 @@
     <div class="toolbar">
       <input type="text" id="searchInput" class="input search" placeholder="Search players..." />
       <button class="btn submit-btn" id="submitBtn">Submit Vote</button>
+      <button class="btn" id="saveBtn" title="Save your progress on this device">Save</button>
       <button class="btn" id="shareBtn">Share</button>
       <button class="btn" id="exportBtn">Export</button>
       <button class="btn" id="importBtn">Import</button>
@@ -1235,8 +1236,19 @@ function loadState() {
   return createDefaultState();
 }
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (_) {}
 }
 
 function getAllPlayers() {
@@ -1658,7 +1670,7 @@ function renderCommunityAndStats() {
         pill.className = "player-pill static";
         if (query && !p.name.toLowerCase().includes(query)) pill.classList.add("hidden");
         pill.title = `${p.name}: avg ${p.avg.toFixed(2)} across ${p.votes} vote(s) (σ=${p.std.toFixed(2)})`;
-        pill.innerHTML = `<span>${p.name}</span><span class="score-badge">${p.avg.toFixed(2)}</span>`;
+        pill.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="score-badge">${p.avg.toFixed(2)}</span>`;
         drop.appendChild(pill);
       });
     }
@@ -1683,22 +1695,22 @@ function renderCommunityAndStats() {
     </div>
     <div class="kpi-card">
       <div class="kpi-label">👑 #1 Highest Rated</div>
-      <div class="kpi-value" style="font-size:21px;">${topPlayer ? topPlayer.name : "—"}</div>
+      <div class="kpi-value" style="font-size:21px;">${topPlayer ? escapeHtml(topPlayer.name) : "—"}</div>
       <div class="kpi-sub">${topPlayer ? `${topPlayer.avg.toFixed(2)} / 6.00 avg (${topPlayer.votes} votes)` : ""}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">🔥 Most Controversial</div>
-      <div class="kpi-value" style="font-size:21px;">${mostPolarizing ? mostPolarizing.name : "—"}</div>
+      <div class="kpi-value" style="font-size:21px;">${mostPolarizing ? escapeHtml(mostPolarizing.name) : "—"}</div>
       <div class="kpi-sub">${mostPolarizing ? `σ = ${mostPolarizing.std.toFixed(2)} disagreement` : ""}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">🤝 Most Agreed-Upon</div>
-      <div class="kpi-value" style="font-size:21px;">${mostAgreed ? mostAgreed.name : "—"}</div>
+      <div class="kpi-value" style="font-size:21px;">${mostAgreed ? escapeHtml(mostAgreed.name) : "—"}</div>
       <div class="kpi-sub">${mostAgreed ? `σ = ${mostAgreed.std.toFixed(2)} spread` : ""}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">⭐ S-Tier Darling</div>
-      <div class="kpi-value" style="font-size:21px;">${sDarling ? sDarling.name : "—"}</div>
+      <div class="kpi-value" style="font-size:21px;">${sDarling ? escapeHtml(sDarling.name) : "—"}</div>
       <div class="kpi-sub">${sDarling ? `${sDarling.sPct.toFixed(0)}% of votes in S-Tier` : ""}</div>
     </div>
   `;
@@ -1834,7 +1846,7 @@ function renderLeaderboard() {
     return `
       <tr>
         <td style="color:var(--muted); font-weight:700;">#${p.rank}</td>
-        <td style="font-weight:700;">${p.name}</td>
+        <td style="font-weight:700;">${escapeHtml(p.name)}</td>
         <td style="font-variant-numeric:tabular-nums; font-weight:700;">${p.avg.toFixed(2)}</td>
         <td><span class="tier-chip" style="background:${p.bandColor}; color:${getContrastColor(p.bandColor)}">${p.band}</span></td>
         <td style="font-variant-numeric:tabular-nums;">${p.std.toFixed(2)}</td>
@@ -1963,6 +1975,12 @@ document.getElementById("importFile").addEventListener("change", (e) => {
   };
   reader.readAsText(file);
   e.target.value = "";
+});
+
+document.getElementById("saveBtn").addEventListener("click", () => {
+  saveState();
+  const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  showToast(`Tier list saved locally (${now}) ✓`);
 });
 
 document.getElementById("shareBtn").addEventListener("click", async () => {
