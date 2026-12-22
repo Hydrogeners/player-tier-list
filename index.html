@@ -6,31 +6,43 @@
 <title>Player Tier List</title>
 <style>
   :root {
-    --bg: #0f1115;
-    --surface: #181b22;
-    --surface-2: #222630;
-    --border: #2c313d;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --pill-bg: #262a34;
-    --pill-border: #3a404f;
-    --pill-hover: #323846;
+    --bg: #0a0c10;
+    --bg-elev: #12151c;
+    --surface: #161a23;
+    --surface-2: #1f2430;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f5f7fa;
+    --muted: #94a3b8;
+    --pill-bg: #232836;
+    --pill-hover: #2d3446;
     --accent: #60a5fa;
+    --danger: #ef4444;
   }
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(900px 420px at 15% -10%, rgba(59, 130, 246, 0.14), transparent 60%),
+      radial-gradient(700px 380px at 85% 0%, rgba(168, 85, 247, 0.11), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    min-height: 100vh;
+  }
 
   body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 20px 24px 48px;
+    padding: 22px 24px 64px;
   }
 
   .container {
-    max-width: 1120px;
+    max-width: 1140px;
     margin: 0 auto;
   }
 
@@ -40,14 +52,17 @@
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
   }
 
   .title-block h1 {
     margin: 0;
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .title-block p {
@@ -63,81 +78,98 @@
     gap: 8px;
   }
 
-  input[type="text"].search {
+  input[type="text"].input {
     background: var(--surface);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 9px 12px;
-    border-radius: 8px;
+    padding: 9px 13px;
+    border-radius: 9px;
     font-size: 14px;
-    width: 190px;
     outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
 
-  input[type="text"].search:focus {
+  input[type="text"].input:focus {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
+  }
+
+  input[type="text"].search {
+    width: 195px;
   }
 
   button.btn {
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 9px 13px;
-    border-radius: 8px;
+    padding: 9px 14px;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.12s, border-color 0.12s;
+    transition: background 0.14s, border-color 0.14s, transform 0.08s;
     touch-action: manipulation;
   }
 
   button.btn:hover {
-    background: #2c313f;
-    border-color: #464e62;
+    background: #282f3f;
+    border-color: var(--border-strong);
+  }
+
+  button.btn:active {
+    transform: scale(0.97);
   }
 
   button.btn.primary {
-    background: #2563eb;
-    border-color: #3b82f6;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #fff;
   }
 
   button.btn.primary:hover {
-    background: #1d4ed8;
+    filter: brightness(1.08);
+  }
+
+  button.btn.danger-active {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
   }
 
   .tiers {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
 
   .tier-row {
     display: flex;
-    min-height: 82px;
-    background: var(--surface);
+    min-height: 86px;
+    background: rgba(22, 26, 35, 0.92);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
     position: relative;
-    transition: opacity 0.12s, transform 0.12s, box-shadow 0.12s;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    transition: opacity 0.14s, box-shadow 0.14s, border-color 0.14s;
   }
 
   .tier-row.tier-dragging {
-    opacity: 0.4;
+    opacity: 0.35;
     box-shadow: 0 0 0 2px var(--accent);
   }
 
   .tier-row.tier-drop-before {
-    box-shadow: 0 -3px 0 0 var(--accent);
+    box-shadow: 0 -3px 0 0 var(--accent), 0 6px 20px rgba(0, 0, 0, 0.25);
   }
 
   .tier-row.tier-drop-after {
-    box-shadow: 0 3px 0 0 var(--accent);
+    box-shadow: 0 3px 0 0 var(--accent), 0 6px 20px rgba(0, 0, 0, 0.25);
   }
 
   .tier-label {
-    width: 92px;
-    min-width: 92px;
+    width: 96px;
+    min-width: 96px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -146,21 +178,22 @@
     color: #0b0d12;
     font-weight: 800;
     font-size: 26px;
-    padding: 8px 6px 22px;
+    padding: 24px 6px 24px;
     text-align: center;
     word-break: break-word;
     user-select: none;
     cursor: pointer;
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.12));
   }
 
   .tier-drag-handle {
     position: absolute;
-    left: 4px;
-    top: 4px;
-    width: 24px;
-    height: 24px;
-    border-radius: 5px;
-    background: rgba(0, 0, 0, 0.22);
+    left: 5px;
+    top: 5px;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.2);
     color: inherit;
     font-size: 13px;
     display: flex;
@@ -173,36 +206,31 @@
 
   .tier-drag-handle:active {
     cursor: grabbing;
-    background: rgba(0, 0, 0, 0.4);
+    background: rgba(0, 0, 0, 0.38);
   }
 
   .tier-label-text {
-    line-height: 1.1;
+    line-height: 1.08;
     max-width: 100%;
-    padding-top: 10px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 
   .tier-actions {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    top: 5px;
+    right: 5px;
     display: flex;
     gap: 3px;
-    opacity: 0.75;
-  }
-
-  .tier-row:hover .tier-actions {
-    opacity: 1;
   }
 
   .tier-action-btn {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border: none;
-    border-radius: 5px;
-    background: rgba(0, 0, 0, 0.35);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.28);
     color: #fff;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1;
     cursor: pointer;
     display: flex;
@@ -212,21 +240,20 @@
   }
 
   .tier-action-btn:hover {
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(0, 0, 0, 0.55);
   }
 
   .tier-color-input {
     position: absolute;
-    bottom: 4px;
-    right: 4px;
-    width: 20px;
-    height: 18px;
+    bottom: 5px;
+    right: 5px;
+    width: 22px;
+    height: 20px;
     padding: 0;
-    border: 1px solid rgba(0, 0, 0, 0.25);
-    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.28);
+    border-radius: 5px;
     background: transparent;
     cursor: pointer;
-    opacity: 0.8;
   }
 
   .tier-drop {
@@ -234,46 +261,49 @@
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
+    align-items: center;
     gap: 8px;
-    padding: 12px;
-    min-height: 82px;
-    transition: background 0.12s, box-shadow 0.12s;
+    padding: 12px 14px;
+    min-height: 86px;
+    transition: background 0.14s, box-shadow 0.14s;
   }
 
   .tier-drop.drag-over,
   .unranked-box.drag-over {
-    background: rgba(96, 165, 250, 0.12);
-    box-shadow: inset 0 0 0 2px var(--accent);
+    background: rgba(96, 165, 250, 0.1);
+    box-shadow: inset 0 0 0 2px rgba(96, 165, 250, 0.65);
   }
 
-  .add-tier-bar {
-    margin-top: 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
+  .controls-grid {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
   }
 
-  .add-tier-bar input[type="text"] {
+  .control-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    color: var(--text);
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-size: 14px;
-    flex: 1;
-    min-width: 170px;
-    max-width: 260px;
-    outline: none;
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
-  .add-tier-bar input[type="color"] {
-    width: 40px;
+  .control-card input[type="text"] {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .control-card input[type="color"] {
+    width: 38px;
     height: 38px;
     padding: 2px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: var(--surface);
+    background: var(--bg-elev);
     cursor: pointer;
   }
 
@@ -283,8 +313,10 @@
 
   .unranked-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     margin-bottom: 10px;
   }
 
@@ -292,63 +324,103 @@
     margin: 0;
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--text);
+    color: #cbd5e1;
   }
 
   .unranked-box {
-    background: var(--surface);
+    background: rgba(22, 26, 35, 0.92);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    min-height: 110px;
+    border-radius: 12px;
+    padding: 14px;
+    min-height: 116px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-content: flex-start;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    transition: background 0.14s, box-shadow 0.14s;
   }
 
   .player-pill {
-    background: var(--pill-bg);
-    border: 1px solid var(--pill-border);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(180deg, #2b3142 0%, #212634 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     color: var(--text);
-    padding: 8px 13px;
-    border-radius: 8px;
-    font-size: 13px;
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 14px;
     font-weight: 600;
     cursor: grab;
     user-select: none;
     touch-action: none;
-    transition: background 0.1s, border-color 0.1s, opacity 0.1s;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    transition: transform 0.1s, background 0.12s, border-color 0.12s, opacity 0.12s, box-shadow 0.12s;
   }
 
   .player-pill:hover {
-    background: var(--pill-hover);
-    border-color: #525b70;
+    background: linear-gradient(180deg, #343b50 0%, #282e3f 100%);
+    border-color: rgba(255, 255, 255, 0.22);
   }
 
   .player-pill.dragging {
-    opacity: 0.35;
+    opacity: 0.28;
   }
 
   .player-pill.hidden {
     display: none;
   }
 
+  .player-pill.insert-before {
+    box-shadow: -3px 0 0 0 var(--accent), 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+
+  .player-pill.insert-after {
+    box-shadow: 3px 0 0 0 var(--accent), 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+
+  .pill-remove-btn {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  body.edit-players .pill-remove-btn {
+    display: inline-flex;
+  }
+
+  body.edit-players .player-pill {
+    border-color: rgba(239, 68, 68, 0.45);
+    padding-right: 9px;
+  }
+
   .drag-ghost {
     position: fixed;
     z-index: 9999;
     pointer-events: none;
-    background: #334155;
-    border: 1px solid var(--accent);
+    background: #1e293b;
+    border: 2px solid var(--accent);
     color: #fff;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 14px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 15px;
     font-weight: 700;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-    transform: translate(-50%, -50%) scale(1.04);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+    transform: translate(-50%, -65%) scale(1.06);
     white-space: nowrap;
   }
 
@@ -356,7 +428,7 @@
     margin-top: 12px;
     font-size: 12px;
     color: var(--muted);
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
   .toast {
@@ -364,17 +436,18 @@
     bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
-    background: #1f2937;
-    border: 1px solid #374151;
-    color: #f9fafb;
-    padding: 10px 16px;
-    border-radius: 8px;
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+    padding: 10px 18px;
+    border-radius: 10px;
     font-size: 13px;
     font-weight: 600;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s;
     z-index: 10000;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     white-space: nowrap;
   }
 
@@ -384,20 +457,17 @@
 
   @media (max-width: 640px) {
     body {
-      padding: 14px 12px 48px;
+      padding: 14px 10px 72px;
     }
 
     header {
       flex-direction: column;
       align-items: stretch;
+      gap: 10px;
     }
 
     .title-block h1 {
-      font-size: 22px;
-    }
-
-    .toolbar {
-      width: 100%;
+      font-size: 23px;
     }
 
     input[type="text"].search {
@@ -407,30 +477,41 @@
     .toolbar button.btn {
       flex: 1;
       text-align: center;
-      padding: 9px 8px;
+      padding: 10px 8px;
       font-size: 12px;
+    }
+
+    .tier-row {
+      min-height: 78px;
+      border-radius: 10px;
     }
 
     .tier-label {
       width: 74px;
       min-width: 74px;
       font-size: 20px;
-      padding: 6px 4px 20px;
+      padding: 26px 4px 22px;
     }
 
     .tier-drop {
-      padding: 9px;
-      gap: 6px;
-      min-height: 76px;
+      padding: 10px;
+      gap: 7px;
+      min-height: 78px;
     }
 
     .player-pill {
-      padding: 8px 11px;
-      font-size: 13px;
+      padding: 11px 14px;
+      font-size: 14px;
+      border-radius: 10px;
     }
 
-    .add-tier-bar input[type="text"] {
-      max-width: none;
+    .unranked-box {
+      padding: 11px;
+      gap: 7px;
+    }
+
+    .controls-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>
@@ -443,7 +524,7 @@
       <p id="subtitle">S–E · Drag players &amp; tiers · Auto-saved</p>
     </div>
     <div class="toolbar">
-      <input type="text" id="searchInput" class="search" placeholder="Search players..." />
+      <input type="text" id="searchInput" class="input search" placeholder="Search players..." />
       <button class="btn" id="resetBtn">Reset</button>
       <button class="btn" id="exportBtn">Export</button>
       <button class="btn" id="importBtn">Import</button>
@@ -454,10 +535,17 @@
 
   <div class="tiers" id="tiersContainer"></div>
 
-  <div class="add-tier-bar">
-    <input type="text" id="newTierName" placeholder="New tier name (e.g. F, S+)" maxlength="16" />
-    <input type="color" id="newTierColor" value="#c084fc" title="Tier color" />
-    <button class="btn primary" id="addTierBtn">+ Add Tier</button>
+  <div class="controls-grid">
+    <div class="control-card">
+      <input type="text" id="newTierName" class="input" placeholder="New tier (e.g. F, S+)" maxlength="16" />
+      <input type="color" id="newTierColor" value="#c084fc" title="Tier color" />
+      <button class="btn primary" id="addTierBtn">+ Add Tier</button>
+    </div>
+    <div class="control-card">
+      <input type="text" id="newPlayerName" class="input" placeholder="New player name" maxlength="24" />
+      <button class="btn primary" id="addPlayerBtn">+ Add Player</button>
+      <button class="btn" id="editPlayersBtn" title="Show remove buttons on players">Remove</button>
+    </div>
   </div>
 
   <div class="unranked-section">
@@ -465,14 +553,16 @@
       <h2>Unranked Players</h2>
     </div>
     <div class="unranked-box" id="unrankedBox" data-tier="unranked"></div>
-    <p class="tip">Tip: drag players between tiers (works on touch/mobile too). Drag a tier's <strong>⋮⋮</strong> handle to reorder tiers. Double-tap a player to return it to Unranked. Tap a tier label to rename it.</p>
+    <p class="tip">
+      <strong>Tips:</strong> Drag any player between tiers or left/right inside a tier to reorder them. Drag a tier's <strong>⋮⋮</strong> handle to reorder tiers. Double-tap a player to send it back to Unranked. Tap a tier label to rename it. Tap <strong>Remove</strong> to toggle delete buttons on players.
+    </p>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = "player_tier_list_v2";
+const STORAGE_KEY = "player_tier_list_v3";
 
 const DEFAULT_PLAYERS = [
   "UraniumCheese", "Augusto", "brainysmurfs", "Valeburger!", "Monke", "Brick",
@@ -499,12 +589,41 @@ const DEFAULT_TIERS = [
 function createDefaultState() {
   return {
     tiers: DEFAULT_TIERS.map(t => ({ ...t })),
-    placements: Object.fromEntries(DEFAULT_PLAYERS.map(p => [p, "unranked"]))
+    lists: {
+      unranked: [...DEFAULT_PLAYERS],
+      ...Object.fromEntries(DEFAULT_TIERS.map(t => [t.id, []]))
+    }
   };
 }
 
+// Migrate old v2 state ({ tiers, placements }) to v3 ordered lists ({ tiers, lists })
+function normalizeState(parsed) {
+  if (!parsed || !Array.isArray(parsed.tiers)) return null;
+
+  if (parsed.lists && typeof parsed.lists === "object") {
+    const lists = { unranked: Array.isArray(parsed.lists.unranked) ? [...parsed.lists.unranked] : [] };
+    for (const t of parsed.tiers) {
+      lists[t.id] = Array.isArray(parsed.lists[t.id]) ? [...parsed.lists[t.id]] : [];
+    }
+    return { tiers: parsed.tiers, lists };
+  }
+
+  if (parsed.placements && typeof parsed.placements === "object") {
+    const lists = { unranked: [] };
+    for (const t of parsed.tiers) lists[t.id] = [];
+    for (const [player, tid] of Object.entries(parsed.placements)) {
+      if (tid !== "unranked" && lists[tid]) lists[tid].push(player);
+      else lists.unranked.push(player);
+    }
+    return { tiers: parsed.tiers, lists };
+  }
+
+  return null;
+}
+
 let state = loadState();
-let dragState = null; // { type: 'player'|'tier', id, ghost, originEl, lastDrop, lastTierIdx, lastBefore }
+let dragState = null;
+let editPlayersMode = false;
 
 function showToast(msg) {
   const toast = document.getElementById("toast");
@@ -518,28 +637,20 @@ function loadState() {
   if (window.location.hash.startsWith("#layout=")) {
     try {
       const encoded = window.location.hash.slice(8);
-      const parsed = JSON.parse(decodeURIComponent(escape(atob(encoded))));
-      if (parsed && Array.isArray(parsed.tiers) && parsed.placements) {
-        for (const p of DEFAULT_PLAYERS) {
-          if (!(p in parsed.placements)) parsed.placements[p] = "unranked";
-        }
-        return parsed;
-      }
+      const parsed = normalizeState(JSON.parse(decodeURIComponent(escape(atob(encoded)))));
+      if (parsed) return parsed;
     } catch (_) {}
   }
 
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.tiers) && parsed.placements) {
-        for (const p of DEFAULT_PLAYERS) {
-          if (!(p in parsed.placements)) parsed.placements[p] = "unranked";
-        }
-        return parsed;
+  for (const key of [STORAGE_KEY, "player_tier_list_v2"]) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = normalizeState(JSON.parse(raw));
+        if (parsed) return parsed;
       }
-    }
-  } catch (_) {}
+    } catch (_) {}
+  }
 
   return createDefaultState();
 }
@@ -548,6 +659,20 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (_) {}
+}
+
+function getAllPlayers() {
+  const all = new Set();
+  for (const arr of Object.values(state.lists)) {
+    for (const p of arr) all.add(p);
+  }
+  return all;
+}
+
+function removePlayerFromAllLists(playerName) {
+  for (const key of Object.keys(state.lists)) {
+    state.lists[key] = state.lists[key].filter(p => p !== playerName);
+  }
 }
 
 function getContrastColor(hex) {
@@ -564,10 +689,15 @@ function clearDragIndicators() {
   document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
   document.querySelectorAll(".tier-drop-before").forEach(el => el.classList.remove("tier-drop-before"));
   document.querySelectorAll(".tier-drop-after").forEach(el => el.classList.remove("tier-drop-after"));
+  document.querySelectorAll(".insert-before").forEach(el => el.classList.remove("insert-before"));
+  document.querySelectorAll(".insert-after").forEach(el => el.classList.remove("insert-after"));
 }
 
 function startPlayerDrag(e, playerName, pillEl) {
+  if (editPlayersMode) return;
   if (e.button !== undefined && e.button !== 0) return;
+  if (e.target.closest(".pill-remove-btn")) return;
+
   e.preventDefault();
   const ghost = document.createElement("div");
   ghost.className = "drag-ghost";
@@ -577,12 +707,19 @@ function startPlayerDrag(e, playerName, pillEl) {
   document.body.appendChild(ghost);
   pillEl.classList.add("dragging");
 
+  if (pillEl.setPointerCapture) {
+    try { pillEl.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+
   dragState = {
     type: "player",
     id: playerName,
+    pointerId: e.pointerId,
     ghost,
     originEl: pillEl,
-    lastDrop: null
+    lastDropTier: null,
+    lastTargetPlayer: null,
+    lastBefore: true
   };
 }
 
@@ -614,22 +751,38 @@ window.addEventListener("pointermove", (e) => {
   dragState.ghost.style.left = `${e.clientX}px`;
   dragState.ghost.style.top = `${e.clientY}px`;
 
-  // Auto-scroll near viewport edges for mobile & long lists
-  const edge = 70;
-  if (e.clientY < edge) window.scrollBy(0, -10);
-  else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, 10);
+  // Smooth auto-scroll near viewport edges (helpful on mobile)
+  const edge = 80;
+  if (e.clientY < edge) window.scrollBy(0, -14);
+  else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, 14);
 
   clearDragIndicators();
+
+  // Temporarily hide ghost so elementFromPoint hits the real target below
+  dragState.ghost.style.visibility = "hidden";
   const elUnder = document.elementFromPoint(e.clientX, e.clientY);
+  dragState.ghost.style.visibility = "";
   if (!elUnder) return;
 
   if (dragState.type === "player") {
     const dropTarget = elUnder.closest(".tier-drop, .unranked-box");
+    const targetPill = elUnder.closest(".player-pill");
+
     if (dropTarget) {
       dropTarget.classList.add("drag-over");
-      dragState.lastDrop = dropTarget;
+      dragState.lastDropTier = dropTarget.dataset.tier;
     } else {
-      dragState.lastDrop = null;
+      dragState.lastDropTier = null;
+    }
+
+    if (targetPill && targetPill.dataset.player !== dragState.id && dropTarget) {
+      const rect = targetPill.getBoundingClientRect();
+      const before = e.clientX < rect.left + rect.width / 2;
+      targetPill.classList.add(before ? "insert-before" : "insert-after");
+      dragState.lastTargetPlayer = targetPill.dataset.player;
+      dragState.lastBefore = before;
+    } else {
+      dragState.lastTargetPlayer = null;
     }
   } else if (dragState.type === "tier") {
     const targetRow = elUnder.closest(".tier-row");
@@ -651,13 +804,28 @@ function finishDrag() {
   dragState.ghost.remove();
   dragState.originEl.classList.remove("dragging", "tier-dragging");
 
-  if (dragState.type === "player" && dragState.lastDrop) {
-    const tierId = dragState.lastDrop.dataset.tier;
-    if (tierId && state.placements[dragState.id] !== tierId) {
-      state.placements[dragState.id] = tierId;
-      saveState();
-      render();
+  if (dragState.type === "player" && dragState.lastDropTier) {
+    const tierId = dragState.lastDropTier;
+    const player = dragState.id;
+    if (!state.lists[tierId]) state.lists[tierId] = [];
+
+    removePlayerFromAllLists(player);
+
+    const dest = state.lists[tierId];
+    if (dragState.lastTargetPlayer) {
+      let idx = dest.indexOf(dragState.lastTargetPlayer);
+      if (idx !== -1) {
+        if (!dragState.lastBefore) idx += 1;
+        dest.splice(idx, 0, player);
+      } else {
+        dest.push(player);
+      }
+    } else {
+      dest.push(player);
     }
+
+    saveState();
+    render();
   } else if (dragState.type === "tier" && dragState.lastTargetId) {
     const fromIdx = state.tiers.findIndex(t => t.id === dragState.id);
     if (fromIdx !== -1) {
@@ -681,8 +849,24 @@ window.addEventListener("pointercancel", finishDrag);
 function createPlayerPill(name, query) {
   const el = document.createElement("div");
   el.className = "player-pill";
-  el.textContent = name;
   el.dataset.player = name;
+
+  const span = document.createElement("span");
+  span.textContent = name;
+  el.appendChild(span);
+
+  const rm = document.createElement("button");
+  rm.className = "pill-remove-btn";
+  rm.textContent = "×";
+  rm.title = `Remove ${name}`;
+  rm.addEventListener("click", (e) => {
+    e.stopPropagation();
+    removePlayerFromAllLists(name);
+    saveState();
+    render();
+    showToast(`Removed "${name}"`);
+  });
+  el.appendChild(rm);
 
   if (query && !name.toLowerCase().includes(query)) {
     el.classList.add("hidden");
@@ -691,7 +875,9 @@ function createPlayerPill(name, query) {
   el.addEventListener("pointerdown", (e) => startPlayerDrag(e, name, el));
 
   el.addEventListener("dblclick", () => {
-    state.placements[name] = "unranked";
+    if (editPlayersMode) return;
+    removePlayerFromAllLists(name);
+    state.lists.unranked.push(name);
     saveState();
     render();
   });
@@ -704,13 +890,6 @@ function render() {
   const tiersContainer = document.getElementById("tiersContainer");
   tiersContainer.innerHTML = "";
 
-  const validTierIds = new Set(state.tiers.map(t => t.id));
-  for (const [player, tid] of Object.entries(state.placements)) {
-    if (tid !== "unranked" && !validTierIds.has(tid)) {
-      state.placements[player] = "unranked";
-    }
-  }
-
   const subtitle = document.getElementById("subtitle");
   if (state.tiers.length >= 2) {
     subtitle.textContent = `${state.tiers[0].name}–${state.tiers[state.tiers.length - 1].name} · Drag players & tiers · Auto-saved`;
@@ -718,14 +897,18 @@ function render() {
     subtitle.textContent = "Drag players & tiers · Auto-saved";
   }
 
+  if (!Array.isArray(state.lists.unranked)) state.lists.unranked = [];
+
   for (const tier of state.tiers) {
+    if (!Array.isArray(state.lists[tier.id])) state.lists[tier.id] = [];
+
     const row = document.createElement("div");
     row.className = "tier-row";
     row.dataset.tierId = tier.id;
 
     const label = document.createElement("div");
     label.className = "tier-label";
-    label.style.background = tier.color;
+    label.style.backgroundColor = tier.color;
     label.style.color = getContrastColor(tier.color);
     label.title = "Tap to rename tier";
 
@@ -764,9 +947,9 @@ function render() {
     delBtn.title = "Delete tier";
     delBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      for (const [p, tid] of Object.entries(state.placements)) {
-        if (tid === tier.id) state.placements[p] = "unranked";
-      }
+      const playersInTier = state.lists[tier.id] || [];
+      state.lists.unranked.push(...playersInTier);
+      delete state.lists[tier.id];
       state.tiers = state.tiers.filter(t => t.id !== tier.id);
       saveState();
       render();
@@ -781,7 +964,7 @@ function render() {
     colorInput.title = "Change tier color";
     colorInput.addEventListener("input", (e) => {
       tier.color = e.target.value;
-      label.style.background = tier.color;
+      label.style.backgroundColor = tier.color;
       label.style.color = getContrastColor(tier.color);
       saveState();
     });
@@ -791,10 +974,8 @@ function render() {
     drop.className = "tier-drop";
     drop.dataset.tier = tier.id;
 
-    for (const [player, tid] of Object.entries(state.placements)) {
-      if (tid === tier.id) {
-        drop.appendChild(createPlayerPill(player, query));
-      }
+    for (const player of state.lists[tier.id]) {
+      drop.appendChild(createPlayerPill(player, query));
     }
 
     row.appendChild(label);
@@ -804,10 +985,8 @@ function render() {
 
   const unrankedBox = document.getElementById("unrankedBox");
   unrankedBox.innerHTML = "";
-  for (const [player, tid] of Object.entries(state.placements)) {
-    if (tid === "unranked") {
-      unrankedBox.appendChild(createPlayerPill(player, query));
-    }
+  for (const player of state.lists.unranked) {
+    unrankedBox.appendChild(createPlayerPill(player, query));
   }
 }
 
@@ -823,6 +1002,7 @@ document.getElementById("addTierBtn").addEventListener("click", () => {
   }
   const id = "tier-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
   state.tiers.push({ id, name, color: colorInput.value });
+  state.lists[id] = [];
   nameInput.value = "";
   saveState();
   render();
@@ -831,6 +1011,36 @@ document.getElementById("addTierBtn").addEventListener("click", () => {
 
 document.getElementById("newTierName").addEventListener("keydown", (e) => {
   if (e.key === "Enter") document.getElementById("addTierBtn").click();
+});
+
+document.getElementById("addPlayerBtn").addEventListener("click", () => {
+  const input = document.getElementById("newPlayerName");
+  const name = input.value.trim();
+  if (!name) {
+    input.focus();
+    return;
+  }
+  if (getAllPlayers().has(name)) {
+    showToast(`"${name}" already exists`);
+    return;
+  }
+  state.lists.unranked.push(name);
+  input.value = "";
+  saveState();
+  render();
+  showToast(`Added "${name}"`);
+});
+
+document.getElementById("newPlayerName").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("addPlayerBtn").click();
+});
+
+document.getElementById("editPlayersBtn").addEventListener("click", (e) => {
+  editPlayersMode = !editPlayersMode;
+  document.body.classList.toggle("edit-players", editPlayersMode);
+  e.target.classList.toggle("danger-active", editPlayersMode);
+  e.target.textContent = editPlayersMode ? "Done" : "Remove";
+  showToast(editPlayersMode ? "Tap × on any player to remove" : "Done editing players");
 });
 
 document.getElementById("resetBtn").addEventListener("click", () => {
@@ -863,8 +1073,8 @@ document.getElementById("importFile").addEventListener("change", (e) => {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const parsed = JSON.parse(reader.result);
-      if (parsed && Array.isArray(parsed.tiers) && parsed.placements) {
+      const parsed = normalizeState(JSON.parse(reader.result));
+      if (parsed) {
         state = parsed;
         saveState();
         render();
