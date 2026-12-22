@@ -441,12 +441,44 @@ function render() {
             <div class="sub-title">#${submissions.length - idx} · ${escapeHtml(title)}</div>
             <div class="sub-meta">By <strong>${escapeHtml(creator)}</strong> · ${rankedCount} ranked · ${escapeHtml(dateStr)}</div>
           </div>
-          <span class="sub-id">${escapeHtml(sub.voterId || "no-id")}</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="sub-id">${escapeHtml(sub.voterId || "no-id")}</span>
+            <button class="btn" style="background:rgba(239,68,68,0.18); border-color:rgba(239,68,68,0.5); color:#fca5a5; padding:5px 10px; font-size:12px;" data-delete-id="${escapeHtml(sub.voterId || "")}">Delete</button>
+          </div>
         </div>
         <div class="tiers">${rowsHtml}</div>
       </div>
     `;
   }).join("");
+
+  container.querySelectorAll("button[data-delete-id]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const voterId = btn.dataset.deleteId;
+      if (!voterId) return;
+      if (!confirm("Delete this submission from Google Sheets?")) return;
+      btn.disabled = true;
+      btn.textContent = "Deleting...";
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", voterId })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          await loadSubmissions();
+        } else {
+          alert("Delete failed — update your Apps Script with the latest google-apps-script.js, or delete the row directly in Google Sheets.");
+          btn.disabled = false;
+          btn.textContent = "Delete";
+        }
+      } catch (_) {
+        alert("Network error deleting row.");
+        btn.disabled = false;
+        btn.textContent = "Delete";
+      }
+    });
+  });
 }
 
 function sOrEmpty(obj) { return obj && typeof obj === "object" ? obj : {}; }

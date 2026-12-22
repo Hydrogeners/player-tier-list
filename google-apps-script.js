@@ -19,6 +19,23 @@ function doPost(e) {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
     var data = JSON.parse(e.postData.contents);
 
+    // Admin delete action: removes the row matching voterId
+    if (data.action === "delete" && data.voterId) {
+      var targetId = String(data.voterId).trim();
+      var allRows = sheet.getDataRange().getValues();
+      for (var d = 1; d < allRows.length; d++) {
+        if (String(allRows[d][1]) === targetId) {
+          sheet.deleteRow(d + 1);
+          return ContentService
+            .createTextOutput(JSON.stringify({ ok: true, deleted: targetId }))
+            .setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: false, error: "not_found" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(["timestamp", "voterId", "voterName", "payload"]);
     }
