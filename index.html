@@ -2001,8 +2001,10 @@ async function fetchCommunityData() {
       const myVoterId = getVoterId();
       if (submissions.some(s => s && s.voterId === myVoterId)) {
         localStorage.setItem(SUBMITTED_KEY, "1");
-        updateSubmitButtonState();
+      } else {
+        localStorage.removeItem(SUBMITTED_KEY);
       }
+      updateSubmitButtonState();
       renderCommunityAndStats();
     } else {
       showToast("Failed to load sheet data");
