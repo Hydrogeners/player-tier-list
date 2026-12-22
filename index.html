@@ -1870,6 +1870,11 @@ async function fetchCommunityData() {
     if (data && data.ok && Array.isArray(data.submissions)) {
       usingDemoData = false;
       submissions = data.submissions;
+      const myVoterId = getVoterId();
+      if (submissions.some(s => s && s.voterId === myVoterId)) {
+        localStorage.setItem(SUBMITTED_KEY, "1");
+        updateSubmitButtonState();
+      }
       renderCommunityAndStats();
     } else {
       showToast("Failed to load sheet data");
@@ -2021,6 +2026,10 @@ document.getElementById("cancelSubmitBtn").addEventListener("click", () => {
 });
 
 document.getElementById("confirmSubmitBtn").addEventListener("click", async () => {
+  if (isSubmitted()) {
+    showToast("You already submitted a vote!");
+    return;
+  }
   const rankedCount = state.tiers.reduce((sum, t) => sum + (state.lists[t.id] || []).length, 0);
   if (rankedCount === 0) {
     showToast("Rank at least 1 player first!");
