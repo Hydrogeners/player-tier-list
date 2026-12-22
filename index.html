@@ -775,6 +775,72 @@
     border-radius: 999px;
   }
 
+  /* Library cards & viewer */
+  .library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .lib-card {
+    background: linear-gradient(160deg, rgba(28, 33, 46, 0.95) 0%, rgba(18, 22, 31, 0.95) 100%);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 15px 16px;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.14s, box-shadow 0.14s;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  }
+
+  .lib-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(96, 165, 250, 0.55);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+  }
+
+  .lib-card-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lib-card-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .lib-mini-tiers {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .lib-mini-chip {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: #0b0d12;
+  }
+
+  .lib-viewer-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+
   /* Modal */
   .modal-backdrop {
     position: fixed;
@@ -893,6 +959,7 @@
       Community Average
       <span class="tab-badge" id="submissionCountBadge">0</span>
     </button>
+    <button class="tab-btn" data-tab="library">Library</button>
     <button class="tab-btn" data-tab="stats">Stats &amp; Fun Facts</button>
   </nav>
 
@@ -936,6 +1003,29 @@
     </div>
     <div class="tiers" id="communityTiersContainer"></div>
     <p class="tip">Each player's average score maps tiers across <strong>S (6.0)</strong> → <strong>E (1.0)</strong> (custom tiers are scaled smoothly between 1 and 6). Players are sorted highest → lowest inside their average tier.</p>
+  </section>
+
+  <!-- TAB 2.5: LIBRARY -->
+  <section class="tab-panel" id="tab-library">
+    <div id="libraryBanner"></div>
+    <div class="toolbar" style="margin-bottom: 14px; justify-content: space-between;">
+      <div style="font-size: 13px; color: var(--muted);" id="librarySummaryText">Browse submitted player tier lists.</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="librarySearch" class="input" placeholder="Search by title or creator..." style="width:220px;" />
+        <button class="btn" id="refreshLibraryBtn">Refresh</button>
+      </div>
+    </div>
+    <div id="libraryGrid" class="library-grid"></div>
+    <div id="libraryViewer" style="display:none;">
+      <div class="lib-viewer-header">
+        <div>
+          <div id="libViewerTitle" style="font-size:18px; font-weight:800;"></div>
+          <div id="libViewerMeta" style="font-size:12px; color:var(--muted); margin-top:2px;"></div>
+        </div>
+        <button class="btn" id="libBackBtn">← Back to Library</button>
+      </div>
+      <div class="tiers" id="libViewerTiers"></div>
+    </div>
   </section>
 
   <!-- TAB 3: STATS & FUN FACTS -->
@@ -993,8 +1083,9 @@
 <div class="modal-backdrop" id="submitModal">
   <div class="modal">
     <h3>Submit Your Tier List</h3>
-    <p>You can only submit <strong>once</strong>. Your rankings will be saved to the Google Sheet and combined with everyone else's votes to build the Community Average Tier List and stats.</p>
-    <input type="text" id="voterNameInput" class="input" placeholder="Your name / nickname (optional)" maxlength="28" />
+    <p>You can only submit <strong>once</strong>. Your tier list will appear in the <strong>Library</strong> and count toward the <strong>Community Average</strong>.</p>
+    <input type="text" id="voterNameInput" class="input" placeholder="Your name (required) *" maxlength="28" required />
+    <input type="text" id="listTitleInput" class="input" placeholder="Tier list name (optional, e.g. My Hot Takes)" maxlength="42" />
     <div id="modalWarn" style="font-size:12px; color:#fbbf24; margin-bottom:12px; display:none;"></div>
     <div class="modal-actions">
       <button class="btn" id="cancelSubmitBtn">Cancel</button>
@@ -1884,6 +1975,114 @@ async function fetchCommunityData() {
   }
 }
 
+function parseSubmissionMeta(sub) {
+  const rawName = String(sub.voterName || "Anonymous").trim();
+  if (sub.listTitle) {
+    return { creator: rawName, title: String(sub.listTitle).trim() };
+  }
+  const sepIdx = rawName.indexOf(" | ");
+  if (sepIdx !== -1) {
+    return {
+      creator: rawName.slice(0, sepIdx).trim() || "Anonymous",
+      title: rawName.slice(sepIdx + 3).trim() || `${rawName.slice(0, sepIdx).trim()}'s Tier List`
+    };
+  }
+  return { creator: rawName, title: `${rawName}'s Tier List` };
+}
+
+function renderLibrary() {
+  const grid = document.getElementById("libraryGrid");
+  const viewer = document.getElementById("libraryViewer");
+  const summary = document.getElementById("librarySummaryText");
+  const q = document.getElementById("librarySearch").value.trim().toLowerCase();
+
+  viewer.style.display = "none";
+  grid.style.display = "grid";
+
+  const filtered = submissions.slice().reverse().filter(sub => {
+    if (!q) return true;
+    const { creator, title } = parseSubmissionMeta(sub);
+    return creator.toLowerCase().includes(q) || title.toLowerCase().includes(q);
+  });
+
+  summary.textContent = submissions.length
+    ? `${filtered.length} of ${submissions.length} submitted tier list${submissions.length === 1 ? "" : "s"}`
+    : "No tier lists submitted yet.";
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:12px 0;">${submissions.length ? "No tier lists match your search." : "Submit your tier list to be the first in the library!"}</div>`;
+    return;
+  }
+
+  grid.innerHTML = "";
+  filtered.forEach(sub => {
+    const { creator, title } = parseSubmissionMeta(sub);
+    const tiers = Array.isArray(sub.tiers) && sub.tiers.length ? sub.tiers : DEFAULT_TIERS;
+    const lists = sub.lists || {};
+    const totalRanked = tiers.reduce((sum, t) => sum + (Array.isArray(lists[t.id]) ? lists[t.id].length : 0), 0);
+    const dateStr = sub.timestamp ? new Date(sub.timestamp).toLocaleDateString() : "";
+
+    const card = document.createElement("div");
+    card.className = "lib-card";
+    const chips = tiers.map(t => {
+      const cnt = Array.isArray(lists[t.id]) ? lists[t.id].length : 0;
+      const fg = getContrastColor(t.color || "#60a5fa");
+      return `<span class="lib-mini-chip" style="background:${escapeHtml(t.color || "#60a5fa")}; color:${fg}">${escapeHtml(t.name)}: ${cnt}</span>`;
+    }).join("");
+
+    card.innerHTML = `
+      <div class="lib-card-title">${escapeHtml(title)}</div>
+      <div class="lib-card-meta">By <strong>${escapeHtml(creator)}</strong> · ${totalRanked} ranked${dateStr ? " · " + escapeHtml(dateStr) : ""}</div>
+      <div class="lib-mini-tiers">${chips}</div>
+    `;
+    card.addEventListener("click", () => openLibraryViewer(sub));
+    grid.appendChild(card);
+  });
+}
+
+function openLibraryViewer(sub) {
+  const { creator, title } = parseSubmissionMeta(sub);
+  const tiers = Array.isArray(sub.tiers) && sub.tiers.length ? sub.tiers : DEFAULT_TIERS;
+  const lists = sub.lists || {};
+  const dateStr = sub.timestamp ? new Date(sub.timestamp).toLocaleString() : "";
+
+  document.getElementById("libraryGrid").style.display = "none";
+  document.getElementById("libraryViewer").style.display = "block";
+  document.getElementById("libViewerTitle").textContent = title;
+  document.getElementById("libViewerMeta").textContent = `By ${creator}${dateStr ? " · " + dateStr : ""}`;
+
+  const container = document.getElementById("libViewerTiers");
+  container.innerHTML = "";
+  tiers.forEach(t => {
+    const row = document.createElement("div");
+    row.className = "tier-row";
+
+    const label = document.createElement("div");
+    label.className = "tier-label";
+    label.style.backgroundColor = t.color || "#60a5fa";
+    label.style.color = getContrastColor(t.color || "#60a5fa");
+    label.innerHTML = `<span class="tier-label-text">${escapeHtml(t.name)}</span>`;
+
+    const drop = document.createElement("div");
+    drop.className = "tier-drop";
+    const arr = Array.isArray(lists[t.id]) ? lists[t.id] : [];
+    if (!arr.length) {
+      drop.innerHTML = `<span style="color:var(--muted); font-size:12px;">Empty</span>`;
+    } else {
+      arr.forEach(p => {
+        const pill = document.createElement("div");
+        pill.className = "player-pill static";
+        pill.textContent = p;
+        drop.appendChild(pill);
+      });
+    }
+
+    row.appendChild(label);
+    row.appendChild(drop);
+    container.appendChild(row);
+  });
+}
+
 // =========================================================================
 // EVENT WIRING
 // =========================================================================
@@ -1893,9 +2092,17 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-    if (btn.dataset.tab !== "editor") renderCommunityAndStats();
+    if (btn.dataset.tab === "library") renderLibrary();
+    else if (btn.dataset.tab !== "editor") renderCommunityAndStats();
   });
 });
+
+document.getElementById("librarySearch").addEventListener("input", renderLibrary);
+document.getElementById("refreshLibraryBtn").addEventListener("click", async () => {
+  await fetchCommunityData();
+  renderLibrary();
+});
+document.getElementById("libBackBtn").addEventListener("click", renderLibrary);
 
 document.getElementById("searchInput").addEventListener("input", () => {
   renderEditor();
@@ -2030,6 +2237,15 @@ document.getElementById("confirmSubmitBtn").addEventListener("click", async () =
     showToast("You already submitted a vote!");
     return;
   }
+  const voterName = document.getElementById("voterNameInput").value.trim();
+  const listTitle = document.getElementById("listTitleInput").value.trim();
+  const warnEl = document.getElementById("modalWarn");
+  if (!voterName) {
+    warnEl.style.display = "block";
+    warnEl.textContent = "Please enter your name to submit your vote.";
+    document.getElementById("voterNameInput").focus();
+    return;
+  }
   const rankedCount = state.tiers.reduce((sum, t) => sum + (state.lists[t.id] || []).length, 0);
   if (rankedCount === 0) {
     showToast("Rank at least 1 player first!");
@@ -2045,10 +2261,11 @@ document.getElementById("confirmSubmitBtn").addEventListener("click", async () =
   confirmBtn.textContent = "Submitting...";
 
   try {
-    const voterName = document.getElementById("voterNameInput").value.trim() || "Anonymous";
+    const combinedLabel = listTitle ? `${voterName} | ${listTitle}` : voterName;
     const payload = {
       voterId: getVoterId(),
-      voterName,
+      voterName: combinedLabel,
+      listTitle: listTitle || `${voterName}'s Tier List`,
       tiers: state.tiers,
       lists: state.lists
     };

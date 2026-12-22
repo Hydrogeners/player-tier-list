@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tier List Admin Panel</title>
+<style>
+  :root {
+    --bg: #080a0e;
+    --surface: #141822;
+    --surface-2: #1c212e;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background:
+      radial-gradient(900px 420px at 15% -10%, rgba(59, 130, 246, 0.14), transparent 60%),
+      radial-gradient(700px 380px at 85% 0%, rgba(168, 85, 247, 0.12), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 22px 24px 64px;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 850;
+    letter-spacing: -0.025em;
+  }
+
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  input[type="text"].input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: 14px;
+    width: 220px;
+    outline: none;
+  }
+
+  input[type="text"].input:focus {
+    border-color: var(--accent);
+  }
+
+  a.btn, button.btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  a.btn:hover, button.btn:hover {
+    background: #242a3b;
+    border-color: var(--border-strong);
+  }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .kpi-val {
+    font-size: 26px;
+    font-weight: 850;
+    margin-top: 4px;
+  }
+
+  .submission-block {
+    background: rgba(20, 24, 34, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .submission-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sub-title {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .sub-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .sub-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .tiers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tier-row {
+    display: flex;
+    min-height: 70px;
+    background: #10131b;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .tier-label {
+    width: 84px;
+    min-width: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 24px;
+    padding: 8px;
+    text-align: center;
+    word-break: break-word;
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0.14));
+  }
+
+  .tier-drop {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    gap: 7px;
+    padding: 10px 12px;
+  }
+
+  .player-pill {
+    background: linear-gradient(180deg, #2a3041 0%, #1f2433 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 14px 10px 48px; }
+    .tier-label { width: 64px; min-width: 64px; font-size: 18px; }
+    input[type="text"].input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Admin Panel — All Submitted Tier Lists</h1>
+      <p class="subtitle">Every submitted tier list displayed in the original S–E layout</p>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="input" placeholder="Search voter or title..." />
+      <button class="btn" id="refreshBtn">Refresh</button>
+      <button class="btn" id="exportAllBtn">Export All JSON</button>
+      <a class="btn" href="./index.html">← Back to Site</a>
+    </div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+  <div id="listContainer"><div class="empty">Loading submissions from Google Sheets...</div></div>
+</div>
+
+<script>
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzI-RBR4E9QZSQTvmAw6oK6emkqte-s4sEcqFZfkspbQdU_qmHM3clQi0uLykg2biF1lw/exec";
+
+const DEFAULT_TIERS = [
+  { id: "tier-S", name: "S", color: "#ff6b6b" },
+  { id: "tier-A", name: "A", color: "#ffb84d" },
+  { id: "tier-B", name: "B", color: "#ffe066" },
+  { id: "tier-C", name: "C", color: "#7ce87c" },
+  { id: "tier-D", name: "D", color: "#66b3ff" },
+  { id: "tier-E", name: "E", color: "#b197fc" }
+];
+
+let submissions = [];
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getContrastColor(hex) {
+  const clean = String(hex || "").replace("#", "");
+  if (clean.length !== 6) return "#0b0d12";
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.5 ? "#0b0d12" : "#f9fafb";
+}
+
+function parseMeta(sub) {
+  const rawName = String(sub.voterName || "Anonymous").trim();
+  if (sub.listTitle) return { creator: rawName, title: String(sub.listTitle).trim() };
+  const sep = rawName.indexOf(" | ");
+  if (sep !== -1) {
+    const creator = rawName.slice(0, sep).trim() || "Anonymous";
+    return { creator, title: rawName.slice(sep + 3).trim() || `${creator}'s Tier List` };
+  }
+  return { creator: rawName, title: `${rawName}'s Tier List` };
+}
+
+function render() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const filtered = submissions.slice().reverse().filter(sub => {
+    if (!q) return true;
+    const { creator, title } = parseMeta(sub);
+    return creator.toLowerCase().includes(q) || title.toLowerCase().includes(q) || String(sub.voterId || "").toLowerCase().includes(q);
+  });
+
+  const uniqueVoters = new Set(submissions.map(s => s.voterId || s.voterName)).size;
+  let totalPlacements = 0;
+  submissions.forEach(s => {
+    const tiers = Array.isArray(s.tiers) ? s.tiers : [];
+    const lists = s.lists || {};
+    tiers.forEach(t => { totalPlacements += (Array.isArray(lists[t.id]) ? lists[t.id].length : 0); });
+  });
+
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Total Submissions</div><div class="kpi-val">${submissions.length}</div></div>
+    <div class="kpi"><div class="kpi-label">Unique Voters</div><div class="kpi-val">${uniqueVoters}</div></div>
+    <div class="kpi"><div class="kpi-label">Total Placements</div><div class="kpi-val">${totalPlacements}</div></div>
+    <div class="kpi"><div class="kpi-label">Showing</div><div class="kpi-val">${filtered.length}</div></div>
+  `;
+
+  const container = document.getElementById("listContainer");
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty">${submissions.length ? "No submissions match your search." : "No tier lists have been submitted yet."}</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map((sub, idx) => {
+    const { creator, title } = parseMeta(sub);
+    const tiers = Array.isArray(sub.tiers) && sub.tiers.length ? sub.tiers : DEFAULT_TIERS;
+    const lists = sub.lists || {};
+    const dateStr = sub.timestamp ? new Date(sub.timestamp).toLocaleString() : "Unknown time";
+    const rankedCount = tiers.reduce((sum, t) => sum + (Array.isArray(lists[t.id]) ? lists[t.id].length : 0), 0);
+
+    const rowsHtml = tiers.map(t => {
+      const color = t.color || "#60a5fa";
+      const fg = getContrastColor(color);
+      const arr = Array.isArray(lists[t.id]) ? lists[t.id] : [];
+      const pills = arr.length
+        ? arr.map(p => `<div class="player-pill">${escapeHtml(p)}</div>`).join("")
+        : `<span style="color:var(--muted); font-size:12px;">Empty</span>`;
+      return `
+        <div class="tier-row">
+          <div class="tier-label" style="background-color:${escapeHtml(color)}; color:${fg};">${escapeHtml(t.name)}</div>
+          <div class="tier-drop">${pills}</div>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="submission-block">
+        <div class="submission-head">
+          <div>
+            <div class="sub-title">#${submissions.length - idx} · ${escapeHtml(title)}</div>
+            <div class="sub-meta">By <strong>${escapeHtml(creator)}</strong> · ${rankedCount} ranked · ${escapeHtml(dateStr)}</div>
+          </div>
+          <span class="sub-id">${escapeHtml(sub.voterId || "no-id")}</span>
+        </div>
+        <div class="tiers">${rowsHtml}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function loadSubmissions() {
+  try {
+    const res = await fetch(GOOGLE_SCRIPT_URL, { method: "GET" });
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.submissions)) {
+      submissions = data.submissions;
+      render();
+    } else {
+      document.getElementById("listContainer").innerHTML = `<div class="empty">Failed to load data from Google Sheets.</div>`;
+    }
+  } catch (err) {
+    document.getElementById("listContainer").innerHTML = `<div class="empty">Network error loading Google Sheets.</div>`;
+  }
+}
+
+document.getElementById("searchInput").addEventListener("input", render);
+document.getElementById("refreshBtn").addEventListener("click", loadSubmissions);
+document.getElementById("exportAllBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(submissions, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "all-tier-list-submissions.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+loadSubmissions();
+</script>
+</body>
+</html>
