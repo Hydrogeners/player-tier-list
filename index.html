@@ -1668,6 +1668,7 @@ function buildDemoSubmissions() {
 }
 
 function computeCommunityStats(subs) {
+  const defaultPlayerSet = new Set(DEFAULT_PLAYERS);
   const playerScores = new Map(); // player -> { scores: [], tierCounts: {S,A,B,C,D,E}, voters: Map(vi -> score) }
   const distCounts = { S: 0, A: 0, B: 0, C: 0, D: 0, E: 0 };
   const voterAvgs = [];
@@ -1685,6 +1686,7 @@ function computeCommunityStats(subs) {
       const band = scoreToBand(score).name;
       const arr = Array.isArray(lists[tier.id]) ? lists[tier.id] : [];
       arr.forEach(player => {
+        if (!defaultPlayerSet.has(player)) return;
         if (!playerScores.has(player)) {
           playerScores.set(player, { name: player, scores: [], tierCounts: { S: 0, A: 0, B: 0, C: 0, D: 0, E: 0 }, byVoter: new Map() });
         }
