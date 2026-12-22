@@ -247,6 +247,33 @@
     color: #fef3c7;
   }
 
+  /* Order hint bar */
+  .order-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(96, 165, 250, 0.08);
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #bfdbfe;
+  }
+
+  .order-hint .hint-center {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .order-hint .hint-center { display: none; }
+  }
+
   /* Tiers */
   .tiers {
     display: flex;
@@ -965,6 +992,11 @@
 
   <!-- TAB 1: EDITOR -->
   <section class="tab-panel active" id="tab-editor">
+    <div class="order-hint">
+      <span>← Left = Best</span>
+      <span class="hint-center">Order inside each tier matters (highest on the left)</span>
+      <span>Right = Worst →</span>
+    </div>
     <div class="tiers" id="tiersContainer"></div>
 
     <div class="controls-grid">
@@ -986,7 +1018,7 @@
       </div>
       <div class="unranked-box" id="unrankedBox" data-tier="unranked"></div>
       <p class="tip">
-        <strong>Tips:</strong> Drag any player between tiers or left/right inside a tier to reorder. Drag a tier's <strong>⋮⋮</strong> handle to reorder tiers. Double-tap a player to return it to Unranked. Tap a tier label to rename it. Tap <strong>Submit Vote</strong> once you're ready — each person can submit once!
+        <strong>Tips:</strong> Order matters — place better players on the <strong>left</strong> and lower players on the <strong>right</strong> inside each tier. Drag any player between tiers or left/right inside a tier to reorder. Drag a tier's <strong>⋮⋮</strong> handle to reorder tiers. Double-tap a player to return it to Unranked. Tap a tier label to rename it. Tap <strong>Submit Vote</strong> once you're ready — each person can submit once!
       </p>
     </div>
   </section>
@@ -1000,6 +1032,11 @@
         <button class="btn" id="refreshCommunityBtn">Refresh Live Data</button>
         <button class="btn" id="toggleDemoBtn" style="display:none;">Preview Demo Stats</button>
       </div>
+    </div>
+    <div class="order-hint">
+      <span>← Left = Best (Highest Avg)</span>
+      <span class="hint-center">Sorted highest to lowest score within each tier</span>
+      <span>Right = Worst →</span>
     </div>
     <div class="tiers" id="communityTiersContainer"></div>
     <p class="tip">Each player's average score maps tiers across <strong>S (6.0)</strong> → <strong>E (1.0)</strong> (custom tiers are scaled smoothly between 1 and 6). Players are sorted highest → lowest inside their average tier.</p>
