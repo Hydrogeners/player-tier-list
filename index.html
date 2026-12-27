@@ -551,90 +551,213 @@
     white-space: nowrap;
   }
 
-  /* Stats & Fun Facts */
+  /* Stats & Fun Facts — clean editorial analytics */
   .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
   }
 
   .kpi-card {
-    background: linear-gradient(160deg, rgba(28, 33, 46, 0.95) 0%, rgba(18, 22, 31, 0.95) 100%);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px 18px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    border-top: 2px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 14px 16px;
   }
 
+  .kpi-card.accent-gold { border-top-color: #fbbf24; }
+  .kpi-card.accent-red { border-top-color: #f87171; }
+  .kpi-card.accent-green { border-top-color: #4ade80; }
+  .kpi-card.accent-blue { border-top-color: #60a5fa; }
+
   .kpi-label {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     color: var(--muted);
     margin-bottom: 6px;
   }
 
   .kpi-value {
-    font-size: 26px;
-    font-weight: 850;
-    letter-spacing: -0.02em;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
     color: var(--text);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .kpi-sub {
     margin-top: 4px;
     font-size: 12px;
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stats-two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
   }
 
   .section-card {
-    background: rgba(20, 24, 34, 0.92);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 18px;
-    margin-bottom: 16px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    margin-bottom: 14px;
+  }
+
+  .stats-two-col .section-card {
+    margin-bottom: 0;
   }
 
   .section-card h3 {
-    margin: 0 0 12px;
-    font-size: 16px;
-    font-weight: 800;
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 750;
+    letter-spacing: 0.01em;
+    color: #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-sub {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
   }
 
   .facts-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+    gap: 10px;
   }
 
   .fact-card {
-    background: var(--surface-2);
+    background: rgba(255, 255, 255, 0.025);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
+    border-radius: 10px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
   }
 
-  .fact-title {
-    font-size: 12px;
+  .fact-eyebrow {
+    font-size: 10.5px;
     font-weight: 700;
-    color: #93c5fd;
-    margin-bottom: 6px;
+    color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .fact-metric {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  .fact-headline {
+    font-size: 15px;
+    font-weight: 750;
+    color: var(--text);
+    line-height: 1.3;
   }
 
   .fact-body {
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: #94a3b8;
+  }
+
+  .fact-body strong {
     color: #e2e8f0;
+    font-weight: 650;
+  }
+
+  .mini-stack {
+    display: flex;
+    height: 7px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    margin-top: 6px;
+    gap: 1px;
+  }
+
+  /* Voter calibration chart */
+  .voter-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .voter-row {
+    display: grid;
+    grid-template-columns: 125px 1fr 56px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+
+  .voter-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+
+  .voter-track {
+    position: relative;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+  }
+
+  .voter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #60a5fa;
+  }
+
+  .voter-mean-line {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 2px;
+  }
+
+  .voter-val {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
   }
 
   /* Head to Head */
@@ -643,7 +766,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   .h2h-controls select {
@@ -652,28 +775,50 @@
   }
 
   .h2h-vs {
-    font-weight: 900;
+    font-weight: 800;
     color: var(--muted);
-    font-size: 13px;
-    letter-spacing: 0.08em;
+    font-size: 11px;
+    letter-spacing: 0.12em;
   }
 
   .h2h-result {
-    background: var(--surface-2);
+    background: rgba(255, 255, 255, 0.025);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 10px;
     padding: 16px;
   }
 
-  .h2h-headline {
-    font-size: 17px;
-    font-weight: 800;
+  .h2h-pair {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
     margin-bottom: 12px;
+  }
+
+  .h2h-side {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .h2h-side.right { text-align: right; align-items: flex-end; }
+  .h2h-side-name { font-size: 16px; font-weight: 800; color: var(--text); }
+  .h2h-side-score { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .h2h-headline {
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
     text-align: center;
+    white-space: nowrap;
   }
 
   .h2h-bar {
-    height: 18px;
+    height: 12px;
     border-radius: 999px;
     overflow: hidden;
     display: flex;
@@ -681,9 +826,9 @@
     margin: 10px 0 8px;
   }
 
-  .h2h-bar-a { background: linear-gradient(90deg, #3b82f6, #60a5fa); transition: width 0.3s; }
+  .h2h-bar-a { background: #3b82f6; transition: width 0.3s; }
   .h2h-bar-tie { background: #475569; transition: width 0.3s; }
-  .h2h-bar-b { background: linear-gradient(90deg, #f43f5e, #fb7185); transition: width 0.3s; }
+  .h2h-bar-b { background: #f43f5e; transition: width 0.3s; }
 
   .h2h-legend {
     display: flex;
@@ -692,6 +837,39 @@
     color: var(--muted);
     flex-wrap: wrap;
     gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .h2h-dist-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .h2h-dist-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .h2h-dist-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 44px;
+  }
+
+  .h2h-dist-bars span {
+    width: 10px;
+    border-radius: 3px 3px 0 0;
+    min-height: 2px;
   }
 
   /* Distribution bars */
@@ -706,6 +884,12 @@
     align-items: center;
     gap: 10px;
     font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    .h2h-pair { grid-template-columns: 1fr; text-align: center; }
+    .h2h-side, .h2h-side.right { align-items: center; text-align: center; }
+    .voter-row { grid-template-columns: 96px 1fr 48px; }
   }
 
   .dist-label {
@@ -1075,7 +1259,10 @@
     <div class="kpi-grid" id="kpiGrid"></div>
 
     <div class="section-card">
-      <h3>Head-to-Head Comparison</h3>
+      <h3>
+        <span>Head-to-Head Comparison</span>
+        <span class="section-sub">Uses exact left-to-right order inside the same tier</span>
+      </h3>
       <div class="h2h-controls">
         <select class="input" id="h2hPlayerA"></select>
         <span class="h2h-vs">VS</span>
@@ -1085,19 +1272,34 @@
     </div>
 
     <div class="section-card">
-      <h3>Cool Fun Facts</h3>
+      <h3>
+        <span>Notable Findings</span>
+        <span class="section-sub" id="factsThresholdNote">Balanced scores · main tier lists only</span>
+      </h3>
       <div class="facts-grid" id="factsGrid"></div>
     </div>
 
-    <div class="section-card">
-      <h3>Overall Tier Distribution</h3>
-      <div class="dist-rows" id="distRows"></div>
+    <div class="stats-two-col">
+      <div class="section-card">
+        <h3>
+          <span>Tier Distribution</span>
+          <span class="section-sub">All ranked votes</span>
+        </h3>
+        <div class="dist-rows" id="distRows"></div>
+      </div>
+      <div class="section-card">
+        <h3>
+          <span>Voter Calibration</span>
+          <span class="section-sub">Avg score per ballot vs mean</span>
+        </h3>
+        <div class="voter-rows" id="voterRows"></div>
+      </div>
     </div>
 
     <div class="section-card">
       <h3>
-        <span>Full Community Leaderboard</span>
-        <input type="text" id="lbSearch" class="input" placeholder="Filter leaderboard..." style="width:190px; font-weight:500;" />
+        <span>Community Leaderboard</span>
+        <input type="text" id="lbSearch" class="input" placeholder="Filter players..." style="width:190px; font-weight:500;" />
       </h3>
       <div class="table-wrap">
         <table class="leaderboard" id="leaderboardTable">
@@ -1105,12 +1307,12 @@
             <tr>
               <th data-sort="rank">#</th>
               <th data-sort="name">Player</th>
-              <th data-sort="avg">Avg Score</th>
-              <th data-sort="avg">Avg Tier</th>
-              <th data-sort="std">Controversy (σ)</th>
-              <th data-sort="sPct">% S-Tier</th>
+              <th data-sort="avg">Avg</th>
+              <th data-sort="avg">Tier</th>
+              <th data-sort="std">Spread (σ)</th>
+              <th data-sort="sPct">S-Tier %</th>
               <th data-sort="votes">Votes</th>
-              <th>Power Bar</th>
+              <th>Vote Mix (S→E)</th>
             </tr>
           </thead>
           <tbody id="leaderboardBody"></tbody>
@@ -1749,7 +1951,7 @@ function computeSubmissionTierScores(tiers) {
 
 function computeCommunityStats(subs) {
   const defaultPlayerSet = new Set(DEFAULT_PLAYERS);
-  const playerScores = new Map(); // player -> { scores: [], tierCounts: {S,A,B,C,D,E}, voters: Map(vi -> score) }
+  const playerScores = new Map();
   const distCounts = { S: 0, A: 0, B: 0, C: 0, D: 0, E: 0 };
   const voterAvgs = [];
   let totalVotes = 0;
@@ -1758,8 +1960,10 @@ function computeCommunityStats(subs) {
     const tiers = Array.isArray(sub.tiers) && sub.tiers.length ? sub.tiers : DEFAULT_TIERS;
     const tierScores = computeSubmissionTierScores(tiers);
     const lists = sub.lists || {};
+    const creator = parseSubmissionMeta(sub).creator;
     let vSum = 0;
     let vCount = 0;
+    let globalOrder = 0;
 
     tiers.forEach((tier, ti) => {
       const score = tierScores[ti];
@@ -1768,13 +1972,23 @@ function computeCommunityStats(subs) {
       const arr = Array.isArray(lists[tier.id]) ? lists[tier.id] : [];
       arr.forEach(player => {
         if (!defaultPlayerSet.has(player)) return;
+        const pos = globalOrder++;
         if (!playerScores.has(player)) {
-          playerScores.set(player, { name: player, scores: [], tierCounts: { S: 0, A: 0, B: 0, C: 0, D: 0, E: 0 }, byVoter: new Map() });
+          playerScores.set(player, {
+            name: player,
+            scores: [],
+            votesMeta: [],
+            tierCounts: { S: 0, A: 0, B: 0, C: 0, D: 0, E: 0 },
+            byVoter: new Map()
+          });
         }
         const entry = playerScores.get(player);
+        // Guard against duplicate player entries inside one ballot
+        if (entry.byVoter.has(vi)) return;
         entry.scores.push(score);
+        entry.votesMeta.push({ voter: creator, score, band, tierName: tier.name });
         entry.tierCounts[band] = (entry.tierCounts[band] || 0) + 1;
-        entry.byVoter.set(vi, score);
+        entry.byVoter.set(vi, { score, pos, tierIdx: ti });
         distCounts[band] = (distCounts[band] || 0) + 1;
         vSum += score;
         vCount += 1;
@@ -1783,7 +1997,7 @@ function computeCommunityStats(subs) {
     });
 
     if (vCount > 0) {
-      voterAvgs.push({ name: sub.voterName || `Voter #${vi + 1}`, avg: vSum / vCount, count: vCount });
+      voterAvgs.push({ name: creator, avg: vSum / vCount, count: vCount });
     }
   });
 
@@ -1795,28 +2009,46 @@ function computeCommunityStats(subs) {
     const std = Math.sqrt(variance);
     const min = Math.min(...entry.scores);
     const max = Math.max(...entry.scores);
+    const maxVote = entry.votesMeta.reduce((a, b) => (b.score > a.score ? b : a), entry.votesMeta[0]);
+    const minVote = entry.votesMeta.reduce((a, b) => (b.score < a.score ? b : a), entry.votesMeta[0]);
     const band = scoreToBand(avg);
     const sPct = (entry.tierCounts.S / count) * 100;
+    const lowPct = ((entry.tierCounts.D + entry.tierCounts.E) / count) * 100;
     players.push({
       name: entry.name,
       avg,
       std,
       min,
       max,
+      maxVote,
+      minVote,
       range: max - min,
       votes: count,
       band: band.name,
       bandColor: band.color,
       sPct,
+      lowPct,
       tierCounts: entry.tierCounts,
       byVoter: entry.byVoter
     });
   }
 
-  players.sort((a, b) => b.avg - a.avg || a.std - b.std);
+  players.sort((a, b) => b.avg - a.avg || a.std - b.std || b.votes - a.votes);
   players.forEach((p, idx) => { p.rank = idx + 1; });
+  voterAvgs.sort((a, b) => b.avg - a.avg);
 
   return { submissions: subs, players, distCounts, totalVotes, voterAvgs };
+}
+
+function renderMiniStack(tierCounts, total) {
+  if (!total) return `<div class="mini-stack"></div>`;
+  const segs = SCORE_BANDS.map(b => {
+    const c = tierCounts[b.name] || 0;
+    if (!c) return "";
+    const pct = (c / total) * 100;
+    return `<span title="${b.name}: ${c} (${pct.toFixed(0)}%)" style="width:${pct.toFixed(1)}%; background:${b.color};"></span>`;
+  }).join("");
+  return `<div class="mini-stack">${segs}</div>`;
 }
 
 function getSubCategory(sub) {
@@ -1848,6 +2080,7 @@ function renderCommunityAndStats() {
     document.getElementById("kpiGrid").innerHTML = "";
     document.getElementById("factsGrid").innerHTML = "";
     document.getElementById("distRows").innerHTML = "";
+    document.getElementById("voterRows").innerHTML = "";
     document.getElementById("h2hResult").innerHTML = `<div style="color:var(--muted); text-align:center;">No votes yet to compare players.</div>`;
     document.getElementById("leaderboardBody").innerHTML = "";
     return;
@@ -1896,75 +2129,116 @@ function renderCommunityAndStats() {
     cContainer.appendChild(row);
   }
 
-  // KPIs
-  const topPlayer = players[0];
-  const eligible = players.filter(p => p.votes >= 2);
-  const mostPolarizing = (eligible.length ? eligible : players).reduce((a, b) => (b.std > a.std ? b : a), players[0]);
-  const mostAgreed = (eligible.length ? eligible : players).reduce((a, b) => (b.std < a.std ? b : a), players[0]);
-  const sDarling = players.reduce((a, b) => (b.sPct > a.sPct ? b : a), players[0]);
+  // KPIs & Findings (require >= 50% of ballots when available so small-sample players don't skew awards)
+  const minVotesForAward = Math.max(2, Math.ceil(mainSubs.length * 0.5));
+  const eligible = players.filter(p => p.votes >= minVotesForAward);
+  const pool = eligible.length ? eligible : players;
+
+  const topPlayer = pool[0];
+  const runnerUp = pool[1] || null;
+  const lowestPlayer = pool[pool.length - 1];
+  const mostPolarizing = pool.reduce((a, b) => (b.std > a.std ? b : a), pool[0]);
+  const mostAgreed = pool.reduce((a, b) => (b.std < a.std ? b : a), pool[0]);
+  const sDarling = pool.reduce((a, b) => (b.sPct > a.sPct || (b.sPct === a.sPct && b.avg > a.avg) ? b : a), pool[0]);
+
+  document.getElementById("factsThresholdNote").textContent =
+    `Awards require ≥${minVotesForAward} votes · ${mainSubs.length} main ballots · left-to-right order tracked`;
 
   document.getElementById("kpiGrid").innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-label">Total Submissions</div>
+    <div class="kpi-card accent-blue">
+      <div class="kpi-label">Main Ballots</div>
       <div class="kpi-value">${mainSubs.length}</div>
-      <div class="kpi-sub">${totalVotes} player placements recorded</div>
+      <div class="kpi-sub">${totalVotes.toLocaleString()} scored placements</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">👑 #1 Highest Rated</div>
-      <div class="kpi-value" style="font-size:21px;">${topPlayer ? escapeHtml(topPlayer.name) : "—"}</div>
-      <div class="kpi-sub">${topPlayer ? `${topPlayer.avg.toFixed(2)} / 6.00 avg (${topPlayer.votes} votes)` : ""}</div>
+    <div class="kpi-card accent-gold">
+      <div class="kpi-label">#1 Rated Player</div>
+      <div class="kpi-value">${topPlayer ? escapeHtml(topPlayer.name) : "—"}</div>
+      <div class="kpi-sub">${topPlayer ? `${topPlayer.avg.toFixed(2)} avg · ${topPlayer.sPct.toFixed(0)}% S-tier (${topPlayer.votes}v)` : ""}</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">🔥 Most Controversial</div>
-      <div class="kpi-value" style="font-size:21px;">${mostPolarizing ? escapeHtml(mostPolarizing.name) : "—"}</div>
-      <div class="kpi-sub">${mostPolarizing ? `σ = ${mostPolarizing.std.toFixed(2)} disagreement` : ""}</div>
+    <div class="kpi-card accent-red">
+      <div class="kpi-label">Most Polarizing</div>
+      <div class="kpi-value">${mostPolarizing ? escapeHtml(mostPolarizing.name) : "—"}</div>
+      <div class="kpi-sub">${mostPolarizing ? `σ = ${mostPolarizing.std.toFixed(2)} · ${scoreToBand(mostPolarizing.min).name} to ${scoreToBand(mostPolarizing.max).name}` : ""}</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">🤝 Most Agreed-Upon</div>
-      <div class="kpi-value" style="font-size:21px;">${mostAgreed ? escapeHtml(mostAgreed.name) : "—"}</div>
-      <div class="kpi-sub">${mostAgreed ? `σ = ${mostAgreed.std.toFixed(2)} spread` : ""}</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">⭐ S-Tier Darling</div>
-      <div class="kpi-value" style="font-size:21px;">${sDarling ? escapeHtml(sDarling.name) : "—"}</div>
-      <div class="kpi-sub">${sDarling ? `${sDarling.sPct.toFixed(0)}% of votes in S-Tier` : ""}</div>
+    <div class="kpi-card accent-green">
+      <div class="kpi-label">Strongest Consensus</div>
+      <div class="kpi-value">${mostAgreed ? escapeHtml(mostAgreed.name) : "—"}</div>
+      <div class="kpi-sub">${mostAgreed ? `σ = ${mostAgreed.std.toFixed(2)} · ${mostAgreed.band}-tier (${mostAgreed.votes}v)` : ""}</div>
     </div>
   `;
 
-  // Fun Facts
-  const wildcard = players.reduce((a, b) => (b.range > a.range ? b : a), players[0]);
-  const strictest = voterAvgs.reduce((a, b) => (b.avg < a.avg ? b : a), voterAvgs[0]);
-  const generous = voterAvgs.reduce((a, b) => (b.avg > a.avg ? b : a), voterAvgs[0]);
-  const runnerUpGap = players.length >= 2 ? (players[0].avg - players[1].avg) : 0;
-  const runnerUpPct = players.length >= 2 && players[1].avg > 0 ? ((players[0].avg / players[1].avg - 1) * 100) : 0;
-  const avgAllScores = players.length ? (players.reduce((a, p) => a + p.avg, 0) / players.length) : 0;
+  // Full-ballot voters (>= 75% of default roster) for strict/generous comparisons
+  const fullVoters = voterAvgs.filter(v => v.count >= Math.floor(DEFAULT_PLAYERS.length * 0.75));
+  const voterPool = fullVoters.length ? fullVoters : voterAvgs;
+  const strictest = voterPool.length ? voterPool[voterPool.length - 1] : null;
+  const generous = voterPool.length ? voterPool[0] : null;
+
+  const wildcard = pool.reduce((a, b) => (b.range > a.range || (b.range === a.range && b.std > a.std) ? b : a), pool[0]);
+  const runnerUpGap = runnerUp ? (topPlayer.avg - runnerUp.avg) : 0;
+  const avgAllVotes = totalVotes ? (voterAvgs.reduce((s, v) => s + v.avg * v.count, 0) / totalVotes) : 0;
+
+  // Closest rivalry among top 25 players
+  let closestPair = null;
+  const topSlice = pool.slice(0, Math.min(25, pool.length));
+  for (let i = 0; i < topSlice.length - 1; i++) {
+    const gap = Math.abs(topSlice[i].avg - topSlice[i + 1].avg);
+    if (!closestPair || gap < closestPair.gap) {
+      closestPair = { a: topSlice[i], b: topSlice[i + 1], gap };
+    }
+  }
 
   document.getElementById("factsGrid").innerHTML = `
     <div class="fact-card">
-      <div class="fact-title">Gap at the Top</div>
-      <div class="fact-body">${players.length >= 2
-        ? `<strong>${players[0].name}</strong> leads <strong>${players[1].name}</strong> by <strong>+${runnerUpGap.toFixed(2)}</strong> points — that's <strong>${runnerUpPct.toFixed(1)}%</strong> higher average rating.`
-        : "Need at least 2 ranked players to measure the gap."}</div>
+      <div class="fact-eyebrow"><span>Gap at the Top</span><span class="fact-metric">+${runnerUpGap.toFixed(2)}</span></div>
+      <div class="fact-headline">${topPlayer && runnerUp ? `${escapeHtml(topPlayer.name)} over ${escapeHtml(runnerUp.name)}` : "—"}</div>
+      <div class="fact-body">${topPlayer && runnerUp
+        ? `<strong>${escapeHtml(topPlayer.name)}</strong> (${topPlayer.avg.toFixed(2)}) leads <strong>${escapeHtml(runnerUp.name)}</strong> (${runnerUp.avg.toFixed(2)}). ${topPlayer.tierCounts.S} of ${topPlayer.votes} voters put ${escapeHtml(topPlayer.name)} in S-tier.`
+        : "Need at least 2 eligible players."}</div>
+      ${topPlayer ? renderMiniStack(topPlayer.tierCounts, topPlayer.votes) : ""}
     </div>
     <div class="fact-card">
-      <div class="fact-title">Biggest Wildcard</div>
-      <div class="fact-body"><strong>${wildcard.name}</strong> has the widest opinion swing: ranked as high as <strong>${scoreToBand(wildcard.max).name}</strong> and as low as <strong>${scoreToBand(wildcard.min).name}</strong> (range: ${wildcard.range.toFixed(1)} pts).</div>
+      <div class="fact-eyebrow"><span>S-Tier Lock</span><span class="fact-metric">${sDarling.sPct.toFixed(0)}% S</span></div>
+      <div class="fact-headline">${escapeHtml(sDarling.name)}</div>
+      <div class="fact-body">Highest share of S-tier votes: <strong>${sDarling.tierCounts.S} out of ${sDarling.votes}</strong> ballots placed <strong>${escapeHtml(sDarling.name)}</strong> in S-tier (avg ${sDarling.avg.toFixed(2)}).</div>
+      ${renderMiniStack(sDarling.tierCounts, sDarling.votes)}
     </div>
     <div class="fact-card">
-      <div class="fact-title">Strictest Critic</div>
-      <div class="fact-body">${strictest ? `<strong>${strictest.name}</strong> is the toughest grader with an average score of <strong>${strictest.avg.toFixed(2)}</strong> across ${strictest.count} players.` : "—"}</div>
+      <div class="fact-eyebrow"><span>Most Polarizing</span><span class="fact-metric">σ ${mostPolarizing.std.toFixed(2)}</span></div>
+      <div class="fact-headline">${escapeHtml(mostPolarizing.name)}</div>
+      <div class="fact-body">Biggest spread across ballots: ranged from <strong>${scoreToBand(mostPolarizing.max).name}</strong> (${escapeHtml(mostPolarizing.maxVote.voter)}) down to <strong>${scoreToBand(mostPolarizing.min).name}</strong> (${escapeHtml(mostPolarizing.minVote.voter)}).</div>
+      ${renderMiniStack(mostPolarizing.tierCounts, mostPolarizing.votes)}
     </div>
     <div class="fact-card">
-      <div class="fact-title">Most Generous Voter</div>
-      <div class="fact-body">${generous ? `<strong>${generous.name}</strong> hands out the highest ratings — averaging <strong>${generous.avg.toFixed(2)}</strong> per player.` : "—"}</div>
+      <div class="fact-eyebrow"><span>Strongest Consensus</span><span class="fact-metric">σ ${mostAgreed.std.toFixed(2)}</span></div>
+      <div class="fact-headline">${escapeHtml(mostAgreed.name)}</div>
+      <div class="fact-body">Voters agree most on <strong>${escapeHtml(mostAgreed.name)}</strong> — <strong>${mostAgreed.tierCounts[mostAgreed.band]} of ${mostAgreed.votes}</strong> ballots put them straight in ${mostAgreed.band}-tier (avg ${mostAgreed.avg.toFixed(2)}).</div>
+      ${renderMiniStack(mostAgreed.tierCounts, mostAgreed.votes)}
     </div>
     <div class="fact-card">
-      <div class="fact-title">Community Vibe</div>
-      <div class="fact-body">Across all players, the average rating is <strong>${avgAllScores.toFixed(2)} / 6.00</strong> (${scoreToBand(avgAllScores).name}-tier overall).</div>
+      <div class="fact-eyebrow"><span>Widest Tier Swing</span><span class="fact-metric">${wildcard.range.toFixed(1)} pt</span></div>
+      <div class="fact-headline">${escapeHtml(wildcard.name)}</div>
+      <div class="fact-body">Placed as high as <strong>${scoreToBand(wildcard.max).name}</strong> (${escapeHtml(wildcard.maxVote.voter)}) and as low as <strong>${scoreToBand(wildcard.min).name}</strong> (${escapeHtml(wildcard.minVote.voter)}) across ${wildcard.votes} ballots.</div>
+      ${renderMiniStack(wildcard.tierCounts, wildcard.votes)}
     </div>
     <div class="fact-card">
-      <div class="fact-title">Hottest Debate</div>
-      <div class="fact-body">Voters disagree the most on <strong>${mostPolarizing.name}</strong> (σ = ${mostPolarizing.std.toFixed(2)}), while <strong>${mostAgreed.name}</strong> has the strongest consensus (σ = ${mostAgreed.std.toFixed(2)}).</div>
+      <div class="fact-eyebrow"><span>Closest Top-25 Race</span><span class="fact-metric">${closestPair ? closestPair.gap.toFixed(3) : "—"}</span></div>
+      <div class="fact-headline">${closestPair ? `${escapeHtml(closestPair.a.name)} vs ${escapeHtml(closestPair.b.name)}` : "—"}</div>
+      <div class="fact-body">${closestPair
+        ? `Separated by just <strong>${closestPair.gap.toFixed(3)} points</strong>: #${closestPair.a.rank} <strong>${escapeHtml(closestPair.a.name)}</strong> (${closestPair.a.avg.toFixed(2)}) vs #${closestPair.b.rank} <strong>${escapeHtml(closestPair.b.name)}</strong> (${closestPair.b.avg.toFixed(2)}).`
+        : "Not enough players yet."}</div>
+    </div>
+    <div class="fact-card">
+      <div class="fact-eyebrow"><span>Grading Spread</span><span class="fact-metric">${strictest && generous ? (generous.avg - strictest.avg).toFixed(2) : "—"}</span></div>
+      <div class="fact-headline">${strictest && generous ? `${escapeHtml(generous.name)} vs ${escapeHtml(strictest.name)}` : "—"}</div>
+      <div class="fact-body">${strictest && generous
+        ? `Most generous: <strong>${escapeHtml(generous.name)}</strong> (${generous.avg.toFixed(2)} avg, ${generous.count} players). Strictest: <strong>${escapeHtml(strictest.name)}</strong> (${strictest.avg.toFixed(2)} avg, ${strictest.count} players).`
+        : "—"}</div>
+    </div>
+    <div class="fact-card">
+      <div class="fact-eyebrow"><span>Bottom Consensus</span><span class="fact-metric">${lowestPlayer.lowPct.toFixed(0)}% D/E</span></div>
+      <div class="fact-headline">${escapeHtml(lowestPlayer.name)}</div>
+      <div class="fact-body">Lowest overall average at <strong>${lowestPlayer.avg.toFixed(2)}</strong> — placed in D or E tier on <strong>${lowestPlayer.tierCounts.D + lowestPlayer.tierCounts.E} of ${lowestPlayer.votes}</strong> ballots.</div>
+      ${renderMiniStack(lowestPlayer.tierCounts, lowestPlayer.votes)}
     </div>
   `;
 
@@ -1981,12 +2255,29 @@ function renderCommunityAndStats() {
     `;
   }).join("");
 
+  // Voter calibration bars (1..6 scale with vertical community mean line)
+  const meanPct = Math.max(0, Math.min(100, ((avgAllVotes - 1) / 5) * 100));
+  document.getElementById("voterRows").innerHTML = voterAvgs.map(v => {
+    const pct = Math.max(2, Math.min(100, ((v.avg - 1) / 5) * 100));
+    const color = v.avg >= avgAllVotes ? "#60a5fa" : "#fb923c";
+    return `
+      <div class="voter-row" title="${escapeHtml(v.name)}: ${v.avg.toFixed(2)} avg across ${v.count} players">
+        <span class="voter-name">${escapeHtml(v.name)}</span>
+        <div class="voter-track">
+          <div class="voter-fill" style="width:${pct.toFixed(1)}%; background:${color};"></div>
+          <span class="voter-mean-line" style="left:${meanPct.toFixed(1)}%;" title="Community avg: ${avgAllVotes.toFixed(2)}"></span>
+        </div>
+        <span class="voter-val">${v.avg.toFixed(2)}</span>
+      </div>
+    `;
+  }).join("");
+
   // Populate Head-to-Head selectors
   const selA = document.getElementById("h2hPlayerA");
   const selB = document.getElementById("h2hPlayerB");
   const prevA = selA.value;
   const prevB = selB.value;
-  const opts = players.map(p => `<option value="${p.name.replace(/"/g, "&quot;")}">${p.name} (${p.avg.toFixed(2)})</option>`).join("");
+  const opts = players.map(p => `<option value="${escapeHtml(p.name)}">#${p.rank} ${escapeHtml(p.name)} (${p.avg.toFixed(2)})</option>`).join("");
   selA.innerHTML = opts;
   selB.innerHTML = opts;
   if (players.some(p => p.name === prevA)) selA.value = prevA;
@@ -2005,31 +2296,60 @@ function renderHeadToHead() {
   const pB = computedStats.players.find(p => p.name === nameB);
   if (!pA || !pB) return;
 
-  let winsA = 0, winsB = 0, ties = 0;
+  let winsA = 0, winsB = 0, ties = 0, sameTierDecided = 0;
   computedStats.submissions.forEach((_, vi) => {
-    const sA = pA.byVoter.get(vi);
-    const sB = pB.byVoter.get(vi);
-    if (sA === undefined || sB === undefined) return;
-    if (sA > sB + 0.001) winsA++;
-    else if (sB > sA + 0.001) winsB++;
+    const vA = pA.byVoter.get(vi);
+    const vB = pB.byVoter.get(vi);
+    if (!vA || !vB) return;
+    if (vA.score > vB.score + 0.001) winsA++;
+    else if (vB.score > vA.score + 0.001) winsB++;
+    else if (vA.pos < vB.pos) { winsA++; sameTierDecided++; }
+    else if (vB.pos < vA.pos) { winsB++; sameTierDecided++; }
     else ties++;
   });
 
   const total = winsA + winsB + ties;
   const diff = pA.avg - pB.avg;
   const winner = Math.abs(diff) < 0.005 ? null : (diff > 0 ? pA : pB);
-  const loser = winner === pA ? pB : pA;
-  const pctBetter = loser && loser.avg > 0 ? ((winner.avg / loser.avg - 1) * 100) : 0;
+  const pctA = total ? (winsA / total) * 100 : 0;
+  const pctT = total ? (ties / total) * 100 : 0;
+  const pctB = total ? (winsB / total) * 100 : 0;
 
-  const pctA = total ? (winsA / total) * 100 : 33;
-  const pctT = total ? (ties / total) * 100 : 34;
-  const pctB = total ? (winsB / total) * 100 : 33;
+  const maxCount = Math.max(
+    1,
+    ...SCORE_BANDS.map(b => Math.max(pA.tierCounts[b.name] || 0, pB.tierCounts[b.name] || 0))
+  );
+
+  const distHtml = SCORE_BANDS.map(b => {
+    const cA = pA.tierCounts[b.name] || 0;
+    const cB = pB.tierCounts[b.name] || 0;
+    const hA = Math.round((cA / maxCount) * 42);
+    const hB = Math.round((cB / maxCount) * 42);
+    return `
+      <div class="h2h-dist-col">
+        <div class="h2h-dist-bars">
+          <span title="${escapeHtml(pA.name)} in ${b.name}: ${cA}" style="height:${Math.max(2, hA)}px; background:#3b82f6;"></span>
+          <span title="${escapeHtml(pB.name)} in ${b.name}: ${cB}" style="height:${Math.max(2, hB)}px; background:#f43f5e;"></span>
+        </div>
+        <strong style="color:${b.color};">${b.name}</strong>
+        <span>${cA}/${cB}</span>
+      </div>
+    `;
+  }).join("");
 
   document.getElementById("h2hResult").innerHTML = `
-    <div class="h2h-headline">
-      ${winner
-        ? `<span style="color:${winner === pA ? "#60a5fa" : "#fb7185"}">${winner.name}</span> is <strong>+${Math.abs(diff).toFixed(2)} pts (${pctBetter.toFixed(1)}% higher)</strong> than ${loser.name}`
-        : `${pA.name} and ${pB.name} are tied at <strong>${pA.avg.toFixed(2)}</strong>!`}
+    <div class="h2h-pair">
+      <div class="h2h-side">
+        <span class="h2h-side-name" style="color:#60a5fa;">${escapeHtml(pA.name)}</span>
+        <span class="h2h-side-score">#${pA.rank} · ${pA.avg.toFixed(2)} avg (${pA.band}-tier, ${pA.votes}v)</span>
+      </div>
+      <div class="h2h-headline">
+        ${winner ? `${escapeHtml(winner.name)} +${Math.abs(diff).toFixed(2)}` : "Dead Even"}
+      </div>
+      <div class="h2h-side right">
+        <span class="h2h-side-name" style="color:#fb7185;">${escapeHtml(pB.name)}</span>
+        <span class="h2h-side-score">#${pB.rank} · ${pB.avg.toFixed(2)} avg (${pB.band}-tier, ${pB.votes}v)</span>
+      </div>
     </div>
     <div class="h2h-bar">
       <div class="h2h-bar-a" style="width:${pctA.toFixed(1)}%"></div>
@@ -2037,10 +2357,11 @@ function renderHeadToHead() {
       <div class="h2h-bar-b" style="width:${pctB.toFixed(1)}%"></div>
     </div>
     <div class="h2h-legend">
-      <span>🔵 ${pA.name} higher: <strong>${winsA}</strong> (${total ? pctA.toFixed(0) : 0}%)</span>
-      <span>Tied: <strong>${ties}</strong></span>
-      <span>🔴 ${pB.name} higher: <strong>${winsB}</strong> (${total ? pctB.toFixed(0) : 0}%)</span>
+      <span>${escapeHtml(pA.name)} ranked higher: <strong>${winsA}</strong> (${pctA.toFixed(0)}%)</span>
+      <span>${sameTierDecided ? `${sameTierDecided} decided by left-to-right order` : (ties ? `${ties} tied` : `${total} shared ballots`)}</span>
+      <span>${escapeHtml(pB.name)} ranked higher: <strong>${winsB}</strong> (${pctB.toFixed(0)}%)</span>
     </div>
+    <div class="h2h-dist-grid">${distHtml}</div>
   `;
 }
 
@@ -2057,9 +2378,7 @@ function renderLeaderboard() {
       return ((a[k] || 0) - (b[k] || 0)) * mult;
     });
 
-  document.getElementById("leaderboardBody").innerHTML = rows.map(p => {
-    const pct = Math.max(0, Math.min(100, ((p.avg - 1) / 5) * 100));
-    return `
+  document.getElementById("leaderboardBody").innerHTML = rows.map(p => `
       <tr>
         <td style="color:var(--muted); font-weight:700;">#${p.rank}</td>
         <td style="font-weight:700;">${escapeHtml(p.name)}</td>
@@ -2068,10 +2387,9 @@ function renderLeaderboard() {
         <td style="font-variant-numeric:tabular-nums;">${p.std.toFixed(2)}</td>
         <td style="font-variant-numeric:tabular-nums;">${p.sPct.toFixed(0)}%</td>
         <td style="font-variant-numeric:tabular-nums;">${p.votes}</td>
-        <td><span class="mini-bar"><span class="mini-bar-fill" style="width:${pct.toFixed(1)}%; background:${p.bandColor};"></span></span></td>
+        <td style="min-width:110px;">${renderMiniStack(p.tierCounts, p.votes)}</td>
       </tr>
-    `;
-  }).join("");
+    `).join("");
 }
 
 async function fetchCommunityData() {
@@ -2107,12 +2425,11 @@ function parseSubmissionMeta(sub) {
   if (sub.listTitle) {
     return { creator: rawName, title: String(sub.listTitle).trim() };
   }
-  const sepIdx = rawName.indexOf(" | ");
+  const sepIdx = rawName.indexOf("|");
   if (sepIdx !== -1) {
-    return {
-      creator: rawName.slice(0, sepIdx).trim() || "Anonymous",
-      title: rawName.slice(sepIdx + 3).trim() || `${rawName.slice(0, sepIdx).trim()}'s Tier List`
-    };
+    const creator = rawName.slice(0, sepIdx).trim() || "Anonymous";
+    const title = rawName.slice(sepIdx + 1).trim();
+    return { creator, title: title || `${creator}'s Tier List` };
   }
   return { creator: rawName, title: `${rawName}'s Tier List` };
 }
