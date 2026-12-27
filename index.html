@@ -1039,7 +1039,7 @@
       <span>Right = Worst →</span>
     </div>
     <div class="tiers" id="communityTiersContainer"></div>
-    <p class="tip">Each player's average score maps tiers across <strong>S (6.0)</strong> → <strong>E (1.0)</strong> (custom tiers are scaled smoothly between 1 and 6). Players are sorted highest → lowest inside their average tier.</p>
+    <p class="tip">Balanced scoring: standard grades stay anchored (<strong>S=6</strong>, <strong>A+=5.5</strong>, <strong>A=5</strong>, <strong>B+=4.5</strong>, <strong>B=4</strong>, <strong>C=3</strong>, <strong>D=2</strong>, <strong>E/F=1</strong>), custom tiers interpolate between nearby grades, and non-ranking tiers (like <em>IDK</em> / <em>Cant rank</em> / <em>inactive</em>) are skipped. Players are sorted highest → lowest inside their average tier.</p>
   </section>
 
   <!-- TAB 2.5: LIBRARY -->
@@ -1671,6 +1671,82 @@ function buildDemoSubmissions() {
   });
 }
 
+const NON_RANK_TIER_RE = /\b(idk|i\s*don'?t\s*know|don'?t\s*know|cant\s*rank|can'?t\s*rank|unranked|unrank|unknown|who\??|n\/a|inactive|skip)\b/i;
+
+function getCanonicalTierScore(name) {
+  const clean = String(name || "").trim().toUpperCase().replace(/\s+/g, "");
+  const exact = {
+    "S+": 6.0, "S": 6.0, "S-": 5.5,
+    "A+": 5.5, "A": 5.0, "A-": 4.5,
+    "B+": 4.5, "B": 4.0, "B-": 3.5,
+    "C+": 3.5, "C": 3.0, "C-": 2.5,
+    "D+": 2.5, "D": 2.0, "D-": 1.5,
+    "E+": 1.5, "E": 1.0, "E-": 1.0,
+    "F+": 1.0, "F": 1.0, "F-": 1.0
+  };
+  return Object.prototype.hasOwnProperty.call(exact, clean) ? exact[clean] : null;
+}
+
+// Balanced tier scoring:
+// 1. Skips non-ranking tiers ("IDK", "Cant rank", "don't know", "inactive", etc.) so players aren't punished as E-tier.
+// 2. Anchors recognized letter grades (S=6, A+=5.5, A=5, B+=4.5, B=4, C=3, D=2, E/F=1) so adding/removing tiers never warps other grades.
+// 3. Interpolates unrecognized custom tiers between the nearest known anchor above and below.
+function computeSubmissionTierScores(tiers) {
+  const scores = new Array(tiers.length).fill(null);
+  const rankableIndices = [];
+
+  for (let i = 0; i < tiers.length; i++) {
+    const tName = String(tiers[i]?.name || "").trim();
+    if (NON_RANK_TIER_RE.test(tName)) {
+      scores[i] = null; // explicitly excluded
+      continue;
+    }
+    rankableIndices.push(i);
+    const canon = getCanonicalTierScore(tName);
+    if (canon !== null) scores[i] = canon;
+  }
+
+  // Interpolate any remaining unknown rankable tiers using nearest recognized anchors
+  for (let r = 0; r < rankableIndices.length; r++) {
+    const idx = rankableIndices[r];
+    if (scores[idx] !== null) continue;
+
+    let prevScore = null, prevPos = -1;
+    for (let p = r - 1; p >= 0; p--) {
+      if (scores[rankableIndices[p]] !== null) {
+        prevScore = scores[rankableIndices[p]];
+        prevPos = p;
+        break;
+      }
+    }
+    let nextScore = null, nextPos = -1;
+    for (let q = r + 1; q < rankableIndices.length; q++) {
+      if (scores[rankableIndices[q]] !== null) {
+        nextScore = scores[rankableIndices[q]];
+        nextPos = q;
+        break;
+      }
+    }
+
+    if (prevScore !== null && nextScore !== null) {
+      const t = (r - prevPos) / (nextPos - prevPos);
+      scores[idx] = prevScore + (nextScore - prevScore) * t;
+    } else if (prevScore !== null) {
+      // Below the lowest known tier (e.g. "shit" or "60 yo." below E) -> clamp at 1.0
+      scores[idx] = Math.max(1.0, prevScore - 0.5);
+    } else if (nextScore !== null) {
+      // Above the highest known tier -> cap at 6.0
+      scores[idx] = Math.min(6.0, nextScore + 0.5);
+    } else {
+      // No recognized letter tiers at all -> scale evenly across rankable tiers 6..1
+      const n = rankableIndices.length;
+      scores[idx] = n === 1 ? 6 : 6 - (r / (n - 1)) * 5;
+    }
+  }
+
+  return scores;
+}
+
 function computeCommunityStats(subs) {
   const defaultPlayerSet = new Set(DEFAULT_PLAYERS);
   const playerScores = new Map(); // player -> { scores: [], tierCounts: {S,A,B,C,D,E}, voters: Map(vi -> score) }
@@ -1680,13 +1756,14 @@ function computeCommunityStats(subs) {
 
   subs.forEach((sub, vi) => {
     const tiers = Array.isArray(sub.tiers) && sub.tiers.length ? sub.tiers : DEFAULT_TIERS;
-    const n = tiers.length;
+    const tierScores = computeSubmissionTierScores(tiers);
     const lists = sub.lists || {};
     let vSum = 0;
     let vCount = 0;
 
     tiers.forEach((tier, ti) => {
-      const score = n === 1 ? 6 : 6 - (ti / (n - 1)) * 5; // top tier=6, bottom tier=1
+      const score = tierScores[ti];
+      if (score === null) return; // skip IDK / Cant rank / inactive tiers
       const band = scoreToBand(score).name;
       const arr = Array.isArray(lists[tier.id]) ? lists[tier.id] : [];
       arr.forEach(player => {
