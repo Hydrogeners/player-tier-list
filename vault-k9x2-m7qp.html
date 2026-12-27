@@ -5,230 +5,520 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Restricted Access</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #080a0e;
-    --surface: #141822;
-    --surface-2: #1c212e;
-    --border: rgba(255, 255, 255, 0.08);
+    color-scheme: dark;
+    --bg: #0b0d12;
+    --bg-bar: rgba(11, 13, 18, 0.86);
+    --surface: #12161f;
+    --surface-2: #181d28;
+    --surface-3: #202736;
+    --surface-sunken: #0d1017;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-subtle: rgba(255, 255, 255, 0.055);
     --border-strong: rgba(255, 255, 255, 0.16);
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #60a5fa;
+    --text: #f3f5f8;
+    --text-2: #c9d1dd;
+    --muted: #93a0b4;
+    --muted-2: #7e8ca1;
+    --accent: #5b9cf5;
+    --accent-btn: #2563eb;
+    --accent-btn-hover: #1d4ed8;
+    --success-text: #6ee7b7;
+    --success-soft: rgba(16, 185, 129, 0.12);
+    --success-border: rgba(16, 185, 129, 0.34);
+    --warning: #fcd34d;
+    --warning-soft: rgba(245, 158, 11, 0.12);
+    --warning-border: rgba(245, 158, 11, 0.34);
+    --danger: #f87171;
+    --danger-soft: rgba(239, 68, 68, 0.13);
+    --danger-border: rgba(239, 68, 68, 0.38);
+    --r-xs: 5px;
+    --r-sm: 7px;
+    --r-md: 9px;
+    --r-lg: 12px;
+    --r-xl: 14px;
+    --r-full: 999px;
+    --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 26px -10px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 22px 54px -16px rgba(0, 0, 0, 0.72);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font-sans: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
-  * { box-sizing: border-box; }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: rgba(91, 156, 245, 0.32);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.24);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  html {
+    background: var(--bg);
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    scrollbar-width: thin;
+  }
 
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     background:
-      radial-gradient(900px 420px at 15% -10%, rgba(59, 130, 246, 0.14), transparent 60%),
-      radial-gradient(700px 380px at 85% 0%, rgba(168, 85, 247, 0.12), transparent 55%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 240px),
       var(--bg);
     color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
     min-height: 100vh;
-    padding: 22px 24px 64px;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--accent);
   }
 
-  /* Password gate */
+  button, input { font-family: inherit; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .ico {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ico-sm { width: 13px; height: 13px; }
+  .ico-lg { width: 20px; height: 20px; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .is-spinning .ico-spin { animation: spin 0.75s linear infinite; }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+
+  /* =====================================================================
+     PASSWORD GATE
+     ===================================================================== */
   .gate-wrap {
-    min-height: calc(100vh - 86px);
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 20px;
   }
 
   .gate-card {
-    background: rgba(20, 24, 34, 0.96);
+    background: var(--surface);
     border: 1px solid var(--border-strong);
-    border-radius: 16px;
-    padding: 28px 26px;
+    border-radius: var(--r-xl);
+    padding: 30px 28px 26px;
     width: 100%;
-    max-width: 390px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    max-width: 380px;
+    box-shadow: var(--shadow-lg);
     text-align: center;
+  }
+  .gate-card.shake { animation: shake 320ms ease; }
+
+  .gate-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
   }
 
   .gate-card h2 {
-    margin: 0 0 8px;
-    font-size: 22px;
-    font-weight: 850;
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
   }
 
   .gate-card p {
-    margin: 0 0 18px;
+    margin: 0 0 20px;
     font-size: 13px;
     color: var(--muted);
   }
 
+  .pw-field {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .pw-field .input {
+    width: 100%;
+    height: 40px;
+    padding-right: 40px;
+  }
+  .pw-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .pw-toggle:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
   .gate-err {
-    color: #f87171;
-    font-size: 12px;
+    color: var(--danger);
+    font-size: 12.5px;
     margin-top: 10px;
-    min-height: 16px;
+    min-height: 18px;
   }
 
-  .container {
-    max-width: 1180px;
-    margin: 0 auto;
+  /* =====================================================================
+     ADMIN SHELL
+     ===================================================================== */
+  .admin-shell {
     display: none;
+    padding-bottom: 72px;
   }
 
-  header {
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-bar);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 22px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 20px;
+    gap: 12px;
   }
 
-  h1 {
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--text-2);
+  }
+
+  .brand h1 {
     margin: 0;
-    font-size: 28px;
-    font-weight: 850;
-    letter-spacing: -0.025em;
+    font-size: 16.5px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
 
   .subtitle {
-    margin: 4px 0 0;
-    font-size: 13px;
+    margin: 1px 0 0;
+    font-size: 12px;
     color: var(--muted);
   }
 
-  .toolbar {
+  .header-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
   }
 
-  .filter-bar {
-    display: inline-flex;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 4px;
-    gap: 4px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
+  main.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 22px 0;
   }
 
-  .filter-btn {
-    background: transparent;
-    border: none;
-    color: var(--muted);
-    padding: 7px 13px;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .filter-btn:hover { color: var(--text); }
-  .filter-btn.active {
-    background: #2563eb;
-    color: #fff;
-  }
-
-  .cat-badge {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    padding: 2px 7px;
-    border-radius: 999px;
-    margin-left: 8px;
-    vertical-align: middle;
-  }
-
-  .cat-badge.other {
-    background: rgba(245, 158, 11, 0.2);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    color: #fcd34d;
-  }
-
-  input[type="text"].input,
-  input[type="password"].input {
-    background: var(--surface);
+  /* Controls */
+  .input {
+    height: 36px;
+    background: var(--surface-sunken);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 10px 13px;
-    border-radius: 9px;
-    font-size: 14px;
+    padding: 0 11px;
+    border-radius: var(--r-md);
+    font-size: 13.5px;
     outline: none;
+    transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease), background 140ms var(--ease);
+  }
+  .input::placeholder { color: var(--muted-2); }
+  .input:hover:not(:focus) { border-color: var(--border-strong); }
+  .input:focus {
+    border-color: var(--accent);
+    background: #10141d;
+    box-shadow: 0 0 0 3px rgba(91, 156, 245, 0.16);
   }
 
-  input[type="text"].input:focus,
-  input[type="password"].input:focus {
-    border-color: var(--accent);
+  .input-with-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 240px;
+  }
+  .input-with-icon .input-ico {
+    position: absolute;
+    left: 10px;
+    color: var(--muted-2);
+    pointer-events: none;
+  }
+  .input-with-icon .input {
+    padding-left: 32px;
+    width: 100%;
   }
 
   a.btn, button.btn {
+    height: 36px;
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 9px 14px;
-    border-radius: 9px;
+    padding: 0 13px;
+    border-radius: var(--r-md);
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 600;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    white-space: nowrap;
+    transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 90ms var(--ease);
+  }
+  a.btn:hover, button.btn:hover:not(:disabled) {
+    background: var(--surface-3);
+    border-color: var(--border-strong);
+  }
+  button.btn:active:not(:disabled) { transform: translateY(1px); }
+  button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-sm {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: var(--r-sm);
   }
 
-  a.btn:hover, button.btn:hover {
-    background: #242a3b;
-    border-color: var(--border-strong);
+  .btn.ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-2);
+  }
+  .btn.ghost:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--border);
+    color: var(--text);
   }
 
   button.btn.primary {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-    border-color: rgba(255, 255, 255, 0.16);
+    background: var(--accent-btn);
+    border-color: rgba(255, 255, 255, 0.14);
     color: #fff;
     width: 100%;
-    padding: 11px 14px;
+    height: 40px;
+  }
+  button.btn.primary:hover:not(:disabled) { background: var(--accent-btn-hover); }
+
+  button.btn.warn-btn {
+    background: var(--warning-soft);
+    border-color: var(--warning-border);
+    color: var(--warning);
+  }
+  button.btn.warn-btn:hover:not(:disabled) {
+    background: rgba(245, 158, 11, 0.2);
   }
 
-  .kpis {
+  button.btn.ok-btn {
+    background: var(--success-soft);
+    border-color: var(--success-border);
+    color: var(--success-text);
+  }
+  button.btn.ok-btn:hover:not(:disabled) {
+    background: rgba(16, 185, 129, 0.2);
+  }
+
+  button.btn.danger-btn {
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+  button.btn.danger-btn:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.24);
+  }
+  button.btn.danger-btn.confirming {
+    background: #dc2626;
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #fff;
+  }
+
+  /* Unified KPI ledger */
+  .kpi-ledger {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 12px;
-    margin-bottom: 22px;
-  }
-
-  .kpi {
+    grid-template-columns: repeat(4, 1fr);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    margin-bottom: 16px;
   }
-
+  .kpi-cell {
+    padding: 15px 18px;
+    min-width: 0;
+  }
+  .kpi-cell + .kpi-cell {
+    border-left: 1px solid var(--border);
+  }
   .kpi-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 12px;
+    font-weight: 500;
     color: var(--muted);
-    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 6px;
   }
-
+  .kpi-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
   .kpi-val {
-    font-size: 26px;
-    font-weight: 850;
-    margin-top: 4px;
+    font-size: 24px;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
   }
 
-  .submission-block {
-    background: rgba(20, 24, 34, 0.92);
+  /* Toolbar */
+  .view-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .filter-bar {
+    display: inline-flex;
+    background: var(--surface-sunken);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 18px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .filter-btn {
+    height: 30px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .filter-btn:hover { color: var(--text); }
+  .filter-btn.active {
+    background: var(--surface-3);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .tab-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-2);
+    padding: 1px 6px;
+    border-radius: var(--r-full);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Submission Cards */
+  .submission-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 140ms var(--ease);
+  }
+  .submission-block.is-other {
+    border-color: rgba(245, 158, 11, 0.28);
   }
 
   .submission-head {
@@ -236,118 +526,343 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
+    gap: 10px 14px;
+    padding: 13px 16px;
+    background: var(--surface);
+  }
+  .submission-block:not(.collapsed) .submission-head {
     border-bottom: 1px solid var(--border);
   }
 
-  .sub-title { font-size: 18px; font-weight: 800; }
-  .sub-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .sub-id {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    color: var(--muted);
-    background: rgba(255, 255, 255, 0.05);
-    padding: 3px 8px;
-    border-radius: 6px;
+  .sub-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
   }
 
-  .tiers { display: flex; flex-direction: column; gap: 8px; }
-
-  .tier-row {
-    display: flex;
-    min-height: 70px;
-    background: #10131b;
+  .collapse-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
     border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-  }
-
-  .tier-label {
-    width: 84px;
-    min-width: 84px;
-    display: flex;
+    background: var(--surface-2);
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-weight: 800;
-    font-size: 24px;
-    padding: 8px;
-    text-align: center;
-    word-break: break-word;
-    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0.14));
+    padding: 0;
+    margin-top: 2px;
+    flex-shrink: 0;
+    transition: transform 160ms var(--ease), color 140ms var(--ease), background 140ms var(--ease);
+  }
+  .collapse-btn:hover { color: var(--text); background: var(--surface-3); }
+  .submission-block.collapsed .collapse-btn { transform: rotate(-90deg); }
+
+  .sub-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sub-index {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: var(--r-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .sub-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .cat-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1.5px 8px;
+    border-radius: var(--r-full);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cat-badge.main {
+    background: var(--success-soft);
+    border: 1px solid var(--success-border);
+    color: var(--success-text);
+  }
+  .cat-badge.other {
+    background: var(--warning-soft);
+    border: 1px solid var(--warning-border);
+    color: var(--warning);
   }
 
+  .sub-meta {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sub-meta strong { color: var(--text-2); font-weight: 600; }
+
+  .sub-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .sub-id-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: var(--r-xs);
+    cursor: pointer;
+    transition: color 130ms var(--ease), border-color 130ms var(--ease);
+  }
+  .sub-id-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  /* Tiers inside submission card */
+  .submission-body {
+    background: var(--surface-sunken);
+  }
+  .submission-block.collapsed .submission-body {
+    display: none;
+  }
+
+  .tiers {
+    display: flex;
+    flex-direction: column;
+  }
+  .tier-row {
+    display: flex;
+    min-height: 62px;
+    position: relative;
+  }
+  .tier-row + .tier-row {
+    border-top: 1px solid var(--border);
+  }
+  .tier-label {
+    width: 88px;
+    min-width: 88px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-weight: 800;
+    padding: 8px 6px;
+    text-align: center;
+    word-break: break-word;
+    border-right: 1px solid rgba(0, 0, 0, 0.2);
+    background-image: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.08));
+  }
+  .tier-label-text {
+    font-size: 20px;
+    line-height: 1.08;
+  }
+  .tier-label-text.long-name {
+    font-size: 12.5px;
+    font-weight: 750;
+  }
+  .tier-label-count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0.62;
+  }
   .tier-drop {
     flex: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     align-content: flex-start;
-    gap: 7px;
-    padding: 10px 12px;
+    gap: 6px;
+    padding: 9px 12px;
   }
-
+  .tier-drop:empty::before {
+    content: "Empty";
+    color: var(--muted-2);
+    font-size: 12px;
+    opacity: 0.65;
+  }
   .player-pill {
-    background: linear-gradient(180deg, #2a3041 0%, #1f2433 100%);
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
     color: var(--text);
-    padding: 7px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
+    padding: 5.5px 10.5px;
+    border-radius: var(--r-sm);
+    font-size: 12.5px;
+    font-weight: 550;
   }
 
+  /* Empty & Skeleton */
   .empty {
     text-align: center;
-    padding: 40px 20px;
+    padding: 44px 20px;
     color: var(--muted);
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--r-xl);
+  }
+  .empty h4 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--text);
+  }
+  .empty p { margin: 0; font-size: 13px; }
+
+  .skeleton-box {
+    border-radius: 7px;
+    background: linear-gradient(90deg, #171c27 25%, #1f2634 50%, #171c27 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translate(-50%, 10px);
+    background: #1b2230;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 9px 15px;
+    border-radius: var(--r-full);
+    font-size: 13px;
+    font-weight: 550;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease), transform 200ms var(--ease);
+    z-index: 10000;
+    box-shadow: var(--shadow-lg);
+    max-width: calc(100vw - 24px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+  .toast.is-error .toast-dot { background: #f87171; }
+  .toast.is-info .toast-dot { background: var(--accent); }
+
+  @media (max-width: 820px) {
+    .kpi-ledger { grid-template-columns: repeat(2, 1fr); }
+    .kpi-cell:nth-child(3) { border-left: none; border-top: 1px solid var(--border); }
+    .kpi-cell:nth-child(4) { border-top: 1px solid var(--border); }
   }
 
   @media (max-width: 640px) {
-    body { padding: 14px 10px 48px; }
-    .tier-label { width: 64px; min-width: 64px; font-size: 18px; }
-    input[type="text"].input { width: 100%; }
+    .header-inner, main.container { padding-left: 12px; padding-right: 12px; }
+    .input-with-icon { width: 100%; }
+    .toolbar-group { width: 100%; }
+    .tier-label { width: 62px; min-width: 62px; }
+    .tier-label-text { font-size: 17px; }
+    .sub-actions { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 </style>
 </head>
 <body>
 
 <div class="gate-wrap" id="gateWrap">
-  <div class="gate-card">
-    <h2>🔒 Protected Page</h2>
-    <p>Enter the admin password to view all submitted tier lists.</p>
-    <input type="password" id="pwInput" class="input" placeholder="Password" style="width:100%; margin-bottom:12px;" />
-    <button class="btn primary" id="unlockBtn">Unlock</button>
-    <div class="gate-err" id="gateErr"></div>
+  <div class="gate-card" id="gateCard">
+    <div class="gate-icon" aria-hidden="true">
+      <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <h2>Protected Page</h2>
+    <p>Enter the admin password to review and moderate submitted tier lists.</p>
+    <div class="pw-field">
+      <input type="password" id="pwInput" class="input" placeholder="Password" autocomplete="current-password" />
+      <button type="button" class="pw-toggle" id="pwToggleBtn" aria-label="Toggle password visibility">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" id="pwToggleIcon"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <button type="button" class="btn primary" id="unlockBtn">Unlock Panel</button>
+    <div class="gate-err" id="gateErr" role="alert"></div>
   </div>
 </div>
 
-<div class="container" id="adminApp">
-  <header>
-    <div>
-      <h1>Admin Panel — All Submitted Tier Lists</h1>
-      <p class="subtitle">Every submitted tier list displayed in the original S–E layout</p>
-    </div>
-    <div class="toolbar">
-      <input type="text" id="searchInput" class="input" placeholder="Search voter or title..." style="width:220px;" />
-      <button class="btn" id="refreshBtn">Refresh</button>
-      <button class="btn" id="exportAllBtn">Export All JSON</button>
-      <button class="btn" id="lockBtn">Lock</button>
-      <a class="btn" href="./index.html">← Back to Site</a>
+<div class="admin-shell" id="adminApp">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <h1>Admin Moderation Panel</h1>
+          <p class="subtitle">Review, categorize, export, or delete submitted tier lists</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn" id="refreshBtn">
+          <svg class="ico ico-sm ico-spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          Refresh
+        </button>
+        <button class="btn" id="exportAllBtn">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export JSON
+        </button>
+        <button class="btn ghost" id="lockBtn">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Lock
+        </button>
+        <a class="btn" href="./index.html">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          Main Site
+        </a>
+      </div>
     </div>
   </header>
 
-  <div class="kpis" id="kpis"></div>
-  <div class="filter-bar" id="filterBar">
-    <button class="filter-btn active" data-filter="all">All</button>
-    <button class="filter-btn" data-filter="main">Main</button>
-    <button class="filter-btn" data-filter="other">Other Tier Lists</button>
-  </div>
-  <div id="listContainer"><div class="empty">Loading submissions from Google Sheets...</div></div>
+  <main class="container">
+    <div class="kpi-ledger" id="kpis"></div>
+
+    <div class="view-toolbar">
+      <div class="toolbar-group">
+        <div class="filter-bar" id="filterBar" role="tablist" aria-label="Filter submissions">
+          <button class="filter-btn active" data-filter="all">All <span class="tab-badge" id="cntAll">0</span></button>
+          <button class="filter-btn" data-filter="main">Main <span class="tab-badge" id="cntMain">0</span></button>
+          <button class="filter-btn" data-filter="other">Other <span class="tab-badge" id="cntOther">0</span></button>
+        </div>
+        <button class="btn btn-sm ghost" id="toggleAllBtn">Collapse All</button>
+      </div>
+
+      <div class="input-with-icon">
+        <svg class="ico ico-sm input-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" class="input" placeholder="Search voter, title, or ID..." autocomplete="off" />
+      </div>
+    </div>
+
+    <div id="listContainer"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-dot"></span>
+  <span id="toastText"></span>
 </div>
 
 <script>
@@ -364,8 +879,28 @@ const DEFAULT_TIERS = [
   { id: "tier-E", name: "E", color: "#b197fc" }
 ];
 
+const ICON_SVG = {
+  chevronDown: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`,
+  archive: `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>`,
+  restore: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+  trash: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`
+};
+
 let submissions = [];
 let activeFilter = "all";
+let collapsedIds = new Set();
+let pendingDeleteId = null;
+let pendingDeleteTimer = null;
+
+function showToast(msg, kind = "ok") {
+  const toast = document.getElementById("toast");
+  document.getElementById("toastText").textContent = msg;
+  toast.className = "toast" + (kind === "error" ? " is-error" : kind === "info" ? " is-info" : "");
+  void toast.offsetWidth;
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 2600);
+}
 
 async function sha256Hex(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -382,24 +917,45 @@ function showAdmin() {
 async function tryUnlock() {
   const pw = document.getElementById("pwInput").value;
   const errEl = document.getElementById("gateErr");
+  const card = document.getElementById("gateCard");
   if (!pw) { errEl.textContent = "Enter a password."; return; }
+  const btn = document.getElementById("unlockBtn");
+  btn.disabled = true;
+  btn.textContent = "Checking...";
   const hash = await sha256Hex(pw);
+  btn.disabled = false;
+  btn.textContent = "Unlock Panel";
+
   if (hash === PASSWORD_SHA256) {
     sessionStorage.setItem(SESSION_KEY, "1");
     errEl.textContent = "";
     showAdmin();
   } else {
-    errEl.textContent = "Wrong password.";
+    errEl.textContent = "Wrong password. Please try again.";
+    card.classList.remove("shake");
+    void card.offsetWidth;
+    card.classList.add("shake");
+    document.getElementById("pwInput").select();
   }
 }
 
 document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
 document.getElementById("pwInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter") tryUnlock();
+  else if (e.key === "Escape") { e.target.value = ""; document.getElementById("gateErr").textContent = ""; }
+});
+document.getElementById("pwToggleBtn").addEventListener("click", () => {
+  const input = document.getElementById("pwInput");
+  const isPw = input.type === "password";
+  input.type = isPw ? "text" : "password";
+  document.getElementById("pwToggleIcon").innerHTML = isPw
+    ? `<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>`
+    : `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>`;
 });
 document.getElementById("lockBtn").addEventListener("click", () => {
   sessionStorage.removeItem(SESSION_KEY);
   document.getElementById("pwInput").value = "";
+  document.getElementById("pwInput").type = "password";
   document.getElementById("adminApp").style.display = "none";
   document.getElementById("gateWrap").style.display = "flex";
   document.title = "Restricted Access";
@@ -426,16 +982,33 @@ function getContrastColor(hex) {
 function parseMeta(sub) {
   const rawName = String(sub.voterName || "Anonymous").trim();
   if (sub.listTitle) return { creator: rawName, title: String(sub.listTitle).trim() };
-  const sep = rawName.indexOf(" | ");
+  const sep = rawName.indexOf("|");
   if (sep !== -1) {
     const creator = rawName.slice(0, sep).trim() || "Anonymous";
-    return { creator, title: rawName.slice(sep + 3).trim() || `${creator}'s Tier List` };
+    return { creator, title: rawName.slice(sep + 1).trim() || `${creator}'s Tier List` };
   }
   return { creator: rawName, title: `${rawName}'s Tier List` };
 }
 
 function getCategory(sub) {
   return sub && sub.category === "other" ? "other" : "main";
+}
+
+function sOrEmpty(obj) { return obj && typeof obj === "object" ? obj : {}; }
+
+function getSubKey(sub, fallbackIdx) {
+  return sub && sub.voterId ? String(sub.voterId) : `row-${fallbackIdx}`;
+}
+
+function renderSkeleton() {
+  document.getElementById("listContainer").innerHTML = [1, 2, 3].map(() => `
+    <div class="submission-block" style="padding:16px;">
+      <div class="skeleton-box" style="width:42%; height:20px; margin-bottom:8px;"></div>
+      <div class="skeleton-box" style="width:28%; height:13px; margin-bottom:16px;"></div>
+      <div class="skeleton-box" style="width:100%; height:54px; margin-bottom:6px;"></div>
+      <div class="skeleton-box" style="width:100%; height:54px;"></div>
+    </div>
+  `).join("");
 }
 
 function render() {
@@ -450,67 +1023,108 @@ function render() {
     return creator.toLowerCase().includes(q) || title.toLowerCase().includes(q) || String(sub.voterId || "").toLowerCase().includes(q);
   });
 
+  document.getElementById("cntAll").textContent = submissions.length;
+  document.getElementById("cntMain").textContent = mainCount;
+  document.getElementById("cntOther").textContent = otherCount;
+
   document.getElementById("kpis").innerHTML = `
-    <div class="kpi"><div class="kpi-label">Total Submissions</div><div class="kpi-val">${submissions.length}</div></div>
-    <div class="kpi"><div class="kpi-label">Main (Counted)</div><div class="kpi-val" style="color:#86efac;">${mainCount}</div></div>
-    <div class="kpi"><div class="kpi-label">Other Tier Lists</div><div class="kpi-val" style="color:#fcd34d;">${otherCount}</div></div>
-    <div class="kpi"><div class="kpi-label">Showing</div><div class="kpi-val">${filtered.length}</div></div>
+    <div class="kpi-cell"><div class="kpi-label"><span class="kpi-dot" style="background:#5b9cf5;"></span>Total Submissions</div><div class="kpi-val">${submissions.length}</div></div>
+    <div class="kpi-cell"><div class="kpi-label"><span class="kpi-dot" style="background:#4ade80;"></span>Main (Counted)</div><div class="kpi-val">${mainCount}</div></div>
+    <div class="kpi-cell"><div class="kpi-label"><span class="kpi-dot" style="background:#fcd34d;"></span>Other Tier Lists</div><div class="kpi-val">${otherCount}</div></div>
+    <div class="kpi-cell"><div class="kpi-label"><span class="kpi-dot" style="background:#94a3b8;"></span>Showing</div><div class="kpi-val">${filtered.length}</div></div>
   `;
+
+  const allCollapsed = filtered.length > 0 && filtered.every((sub, i) => collapsedIds.has(getSubKey(sub, i)));
+  document.getElementById("toggleAllBtn").textContent = allCollapsed ? "Expand All" : "Collapse All";
 
   const container = document.getElementById("listContainer");
   if (!filtered.length) {
-    container.innerHTML = `<div class="empty">${submissions.length ? "No submissions match this filter/search." : "No tier lists have been submitted yet."}</div>`;
+    container.innerHTML = `<div class="empty"><h4>${submissions.length ? "No matches found" : "No submissions yet"}</h4><p>${submissions.length ? "Try another search term or switch filter tabs." : "Submitted tier lists will appear here."}</p></div>`;
     return;
   }
 
   container.innerHTML = filtered.map((sub, idx) => {
+    const key = getSubKey(sub, idx);
+    const isCollapsed = collapsedIds.has(key);
     const { creator, title } = parseMeta(sub);
-    const cat = getCategory(sub);
-    const isOther = cat === "other";
+    const isOther = getCategory(sub) === "other";
     const tiers = Array.isArray(sub.tiers) && sub.tiers.length ? sub.tiers : DEFAULT_TIERS;
     const lists = sOrEmpty(sub.lists);
     const dateStr = sub.timestamp ? new Date(sub.timestamp).toLocaleString() : "Unknown time";
     const rankedCount = tiers.reduce((sum, t) => sum + (Array.isArray(lists[t.id]) ? lists[t.id].length : 0), 0);
 
     const rowsHtml = tiers.map(t => {
-      const color = t.color || "#60a5fa";
+      const color = t.color || "#5b9cf5";
       const fg = getContrastColor(color);
       const arr = Array.isArray(lists[t.id]) ? lists[t.id] : [];
-      const pills = arr.length
-        ? arr.map(p => `<div class="player-pill">${escapeHtml(p)}</div>`).join("")
-        : `<span style="color:var(--muted); font-size:12px;">Empty</span>`;
+      const pills = arr.map(p => `<div class="player-pill">${escapeHtml(p)}</div>`).join("");
+      const nameCls = String(t.name).length > 3 ? " long-name" : "";
       return `
         <div class="tier-row">
-          <div class="tier-label" style="background-color:${escapeHtml(color)}; color:${fg};">${escapeHtml(t.name)}</div>
+          <div class="tier-label" style="background-color:${escapeHtml(color)}; color:${fg};">
+            <span class="tier-label-text${nameCls}">${escapeHtml(t.name)}</span>
+            <span class="tier-label-count">${arr.length}</span>
+          </div>
           <div class="tier-drop">${pills}</div>
         </div>
       `;
     }).join("");
 
-    const catBadge = isOther ? `<span class="cat-badge other">Other</span>` : "";
+    const catBadge = isOther
+      ? `<span class="cat-badge other">Other</span>`
+      : `<span class="cat-badge main">Main</span>`;
     const moveBtnLabel = isOther ? "Restore to Main" : "Move to Other";
-    const moveBtnStyle = isOther
-      ? "background:rgba(34,197,94,0.16); border-color:rgba(34,197,94,0.45); color:#86efac;"
-      : "background:rgba(245,158,11,0.16); border-color:rgba(245,158,11,0.45); color:#fcd34d;";
+    const moveBtnCls = isOther ? "btn btn-sm ok-btn" : "btn btn-sm warn-btn";
+    const moveBtnIcon = isOther ? ICON_SVG.restore : ICON_SVG.archive;
     const nextCat = isOther ? "main" : "other";
+    const isConfirmingDel = pendingDeleteId && pendingDeleteId === String(sub.voterId || "");
 
     return `
-      <div class="submission-block" style="${isOther ? "border-color:rgba(245,158,11,0.32);" : ""}">
+      <div class="submission-block${isOther ? " is-other" : ""}${isCollapsed ? " collapsed" : ""}">
         <div class="submission-head">
-          <div>
-            <div class="sub-title">#${submissions.length - idx} · ${escapeHtml(title)}${catBadge}</div>
-            <div class="sub-meta">By <strong>${escapeHtml(creator)}</strong> · ${rankedCount} ranked · ${escapeHtml(dateStr)}</div>
+          <div class="sub-left">
+            <button type="button" class="collapse-btn" data-toggle-key="${escapeHtml(key)}" aria-label="${isCollapsed ? "Expand" : "Collapse"} submission">${ICON_SVG.chevronDown}</button>
+            <div>
+              <div class="sub-title-row">
+                <span class="sub-index">#${submissions.length - idx}</span>
+                <span class="sub-title">${escapeHtml(title)}</span>
+                ${catBadge}
+              </div>
+              <div class="sub-meta">By <strong>${escapeHtml(creator)}</strong> · ${rankedCount} ranked · ${tiers.length} tiers · ${escapeHtml(dateStr)}</div>
+            </div>
           </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span class="sub-id">${escapeHtml(sub.voterId || "no-id")}</span>
-            <button class="btn" style="${moveBtnStyle} padding:5px 10px; font-size:12px;" data-cat-id="${escapeHtml(sub.voterId || "")}" data-next-cat="${nextCat}">${moveBtnLabel}</button>
-            <button class="btn" style="background:rgba(239,68,68,0.18); border-color:rgba(239,68,68,0.5); color:#fca5a5; padding:5px 10px; font-size:12px;" data-delete-id="${escapeHtml(sub.voterId || "")}">Delete</button>
+          <div class="sub-actions">
+            <button type="button" class="sub-id-btn" data-copy-id="${escapeHtml(sub.voterId || "")}" title="Click to copy voter ID">${escapeHtml(sub.voterId || "no-id")}</button>
+            <button type="button" class="${moveBtnCls}" data-cat-id="${escapeHtml(sub.voterId || "")}" data-next-cat="${nextCat}">${moveBtnIcon}${moveBtnLabel}</button>
+            <button type="button" class="btn btn-sm danger-btn${isConfirmingDel ? " confirming" : ""}" data-delete-id="${escapeHtml(sub.voterId || "")}">${ICON_SVG.trash}${isConfirmingDel ? "Confirm Delete" : "Delete"}</button>
           </div>
         </div>
-        <div class="tiers">${rowsHtml}</div>
+        <div class="submission-body">
+          <div class="tiers">${rowsHtml}</div>
+        </div>
       </div>
     `;
   }).join("");
+
+  container.querySelectorAll("button[data-toggle-key]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.toggleKey;
+      if (collapsedIds.has(k)) collapsedIds.delete(k);
+      else collapsedIds.add(k);
+      render();
+    });
+  });
+
+  container.querySelectorAll("button[data-copy-id]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.copyId;
+      if (!id) return;
+      try {
+        await navigator.clipboard.writeText(id);
+        showToast(`Copied ID: ${id}`, "info");
+      } catch (_) {}
+    });
+  });
 
   container.querySelectorAll("button[data-cat-id]").forEach(btn => {
     btn.addEventListener("click", async () => {
@@ -527,16 +1141,17 @@ function render() {
         });
         const data = await res.json();
         if (data && data.ok) {
+          showToast(category === "other" ? "Moved to Other Tier Lists" : "Restored to Main");
           await loadSubmissions();
         } else {
-          alert("Could not update category — paste the latest google-apps-script.js into Apps Script and deploy a New version.");
+          showToast("Update failed — check Apps Script deployment", "error");
           btn.disabled = false;
-          btn.textContent = category === "other" ? "Move to Other" : "Restore to Main";
+          render();
         }
       } catch (_) {
-        alert("Network error updating category.");
+        showToast("Network error updating category", "error");
         btn.disabled = false;
-        btn.textContent = category === "other" ? "Move to Other" : "Restore to Main";
+        render();
       }
     });
   });
@@ -545,7 +1160,15 @@ function render() {
     btn.addEventListener("click", async () => {
       const voterId = btn.dataset.deleteId;
       if (!voterId) return;
-      if (!confirm("Delete this submission from Google Sheets?")) return;
+      if (pendingDeleteId !== voterId) {
+        pendingDeleteId = voterId;
+        clearTimeout(pendingDeleteTimer);
+        pendingDeleteTimer = setTimeout(() => { pendingDeleteId = null; render(); }, 4000);
+        render();
+        return;
+      }
+      pendingDeleteId = null;
+      clearTimeout(pendingDeleteTimer);
       btn.disabled = true;
       btn.textContent = "Deleting...";
       try {
@@ -556,24 +1179,26 @@ function render() {
         });
         const data = await res.json();
         if (data && data.ok) {
+          showToast("Submission deleted");
           await loadSubmissions();
         } else {
-          alert("Delete failed — update your Apps Script with the latest google-apps-script.js, or delete the row directly in Google Sheets.");
+          showToast("Delete failed — check Apps Script deployment", "error");
           btn.disabled = false;
-          btn.textContent = "Delete";
+          render();
         }
       } catch (_) {
-        alert("Network error deleting row.");
+        showToast("Network error deleting row", "error");
         btn.disabled = false;
-        btn.textContent = "Delete";
+        render();
       }
     });
   });
 }
 
-function sOrEmpty(obj) { return obj && typeof obj === "object" ? obj : {}; }
-
 async function loadSubmissions() {
+  const refreshBtn = document.getElementById("refreshBtn");
+  refreshBtn.classList.add("is-spinning");
+  if (!submissions.length) renderSkeleton();
   try {
     const res = await fetch(GOOGLE_SCRIPT_URL, { method: "GET" });
     const data = await res.json();
@@ -581,10 +1206,12 @@ async function loadSubmissions() {
       submissions = data.submissions;
       render();
     } else {
-      document.getElementById("listContainer").innerHTML = `<div class="empty">Failed to load data from Google Sheets.</div>`;
+      document.getElementById("listContainer").innerHTML = `<div class="empty"><h4>Failed to load submissions</h4><p>Check the Google Apps Script endpoint and try Refresh.</p></div>`;
     }
   } catch (_) {
-    document.getElementById("listContainer").innerHTML = `<div class="empty">Network error loading Google Sheets.</div>`;
+    document.getElementById("listContainer").innerHTML = `<div class="empty"><h4>Network error</h4><p>Could not reach Google Sheets. Check your connection and retry.</p></div>`;
+  } finally {
+    refreshBtn.classList.remove("is-spinning");
   }
 }
 
@@ -597,6 +1224,13 @@ document.querySelectorAll("#filterBar .filter-btn").forEach(btn => {
     render();
   });
 });
+document.getElementById("toggleAllBtn").addEventListener("click", () => {
+  const visible = submissions.slice().reverse();
+  const shouldExpand = visible.every((sub, i) => collapsedIds.has(getSubKey(sub, i)));
+  if (shouldExpand) collapsedIds.clear();
+  else visible.forEach((sub, i) => collapsedIds.add(getSubKey(sub, i)));
+  render();
+});
 document.getElementById("refreshBtn").addEventListener("click", loadSubmissions);
 document.getElementById("exportAllBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(submissions, null, 2)], { type: "application/json" });
@@ -606,6 +1240,7 @@ document.getElementById("exportAllBtn").addEventListener("click", () => {
   a.download = "all-tier-list-submissions.json";
   a.click();
   URL.revokeObjectURL(url);
+  showToast("Exported all submissions");
 });
 
 if (sessionStorage.getItem(SESSION_KEY) === "1") showAdmin();
