@@ -1046,7 +1046,11 @@
   <section class="tab-panel" id="tab-library">
     <div id="libraryBanner"></div>
     <div class="toolbar" style="margin-bottom: 14px; justify-content: space-between;">
-      <div style="font-size: 13px; color: var(--muted);" id="librarySummaryText">Browse submitted player tier lists.</div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button class="btn primary" id="libCatMainBtn">Main Tier Lists</button>
+        <button class="btn" id="libCatOtherBtn">Other Tier Lists</button>
+        <span style="font-size: 13px; color: var(--muted);" id="librarySummaryText">Browse submitted player tier lists.</span>
+      </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <input type="text" id="librarySearch" class="input" placeholder="Search by title or creator..." style="width:220px;" />
         <button class="btn" id="refreshLibraryBtn">Refresh</button>
@@ -1738,8 +1742,13 @@ function computeCommunityStats(subs) {
   return { submissions: subs, players, distCounts, totalVotes, voterAvgs };
 }
 
+function getSubCategory(sub) {
+  return sub && sub.category === "other" ? "other" : "main";
+}
+
 function renderCommunityAndStats() {
-  document.getElementById("submissionCountBadge").textContent = submissions.length;
+  const mainSubs = submissions.filter(s => getSubCategory(s) === "main");
+  document.getElementById("submissionCountBadge").textContent = mainSubs.length;
   const hasScript = Boolean(GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith("http"));
   const toggleDemoBtn = document.getElementById("toggleDemoBtn");
   const bannerHtml = !hasScript
@@ -1755,7 +1764,7 @@ function renderCommunityAndStats() {
   toggleDemoBtn.style.display = !hasScript ? "inline-flex" : "none";
   toggleDemoBtn.textContent = usingDemoData ? "Hide Demo Data" : "Preview Demo Stats";
 
-  if (!submissions.length) {
+  if (!mainSubs.length) {
     document.getElementById("communitySummaryText").textContent =
       hasScript ? "No submissions yet. Be the first to hit Submit Vote!" : "Click 'Preview Demo Stats' to see how the average tier list & fun facts look.";
     document.getElementById("communityTiersContainer").innerHTML = "";
@@ -1767,11 +1776,11 @@ function renderCommunityAndStats() {
     return;
   }
 
-  computedStats = computeCommunityStats(submissions);
+  computedStats = computeCommunityStats(mainSubs);
   const { players, distCounts, totalVotes, voterAvgs } = computedStats;
 
   document.getElementById("communitySummaryText").textContent =
-    `${submissions.length} ${submissions.length === 1 ? "person" : "people"} voted · ${totalVotes} total placements · ${players.length} ranked players`;
+    `${mainSubs.length} ${mainSubs.length === 1 ? "person" : "people"} voted · ${totalVotes} total placements · ${players.length} ranked players`;
 
   // Community Average Tier List
   const cContainer = document.getElementById("communityTiersContainer");
@@ -1820,7 +1829,7 @@ function renderCommunityAndStats() {
   document.getElementById("kpiGrid").innerHTML = `
     <div class="kpi-card">
       <div class="kpi-label">Total Submissions</div>
-      <div class="kpi-value">${submissions.length}</div>
+      <div class="kpi-value">${mainSubs.length}</div>
       <div class="kpi-sub">${totalVotes} player placements recorded</div>
     </div>
     <div class="kpi-card">
@@ -2031,6 +2040,8 @@ function parseSubmissionMeta(sub) {
   return { creator: rawName, title: `${rawName}'s Tier List` };
 }
 
+let libraryCategory = "main";
+
 function renderLibrary() {
   const grid = document.getElementById("libraryGrid");
   const viewer = document.getElementById("libraryViewer");
@@ -2040,18 +2051,28 @@ function renderLibrary() {
   viewer.style.display = "none";
   grid.style.display = "grid";
 
-  const filtered = submissions.slice().reverse().filter(sub => {
+  const mainBtn = document.getElementById("libCatMainBtn");
+  const otherBtn = document.getElementById("libCatOtherBtn");
+  const mainCount = submissions.filter(s => getSubCategory(s) === "main").length;
+  const otherCount = submissions.filter(s => getSubCategory(s) === "other").length;
+  mainBtn.textContent = `Main Tier Lists (${mainCount})`;
+  otherBtn.textContent = `Other Tier Lists (${otherCount})`;
+  mainBtn.classList.toggle("primary", libraryCategory === "main");
+  otherBtn.classList.toggle("primary", libraryCategory === "other");
+
+  const inCat = submissions.slice().reverse().filter(sub => getSubCategory(sub) === libraryCategory);
+  const filtered = inCat.filter(sub => {
     if (!q) return true;
     const { creator, title } = parseSubmissionMeta(sub);
     return creator.toLowerCase().includes(q) || title.toLowerCase().includes(q);
   });
 
-  summary.textContent = submissions.length
-    ? `${filtered.length} of ${submissions.length} submitted tier list${submissions.length === 1 ? "" : "s"}`
-    : "No tier lists submitted yet.";
+  summary.textContent = inCat.length
+    ? `${filtered.length} of ${inCat.length} ${libraryCategory === "other" ? "other" : "main"} tier list${inCat.length === 1 ? "" : "s"}`
+    : libraryCategory === "other" ? "No other tier lists yet." : "No main tier lists submitted yet.";
 
   if (!filtered.length) {
-    grid.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:12px 0;">${submissions.length ? "No tier lists match your search." : "Submit your tier list to be the first in the library!"}</div>`;
+    grid.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:12px 0;">${inCat.length ? "No tier lists match your search." : (libraryCategory === "other" ? "No tier lists have been moved here." : "Submit your tier list to be the first in the library!")}</div>`;
     return;
   }
 
@@ -2139,6 +2160,14 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 });
 
 document.getElementById("librarySearch").addEventListener("input", renderLibrary);
+document.getElementById("libCatMainBtn").addEventListener("click", () => {
+  libraryCategory = "main";
+  renderLibrary();
+});
+document.getElementById("libCatOtherBtn").addEventListener("click", () => {
+  libraryCategory = "other";
+  renderLibrary();
+});
 document.getElementById("refreshLibraryBtn").addEventListener("click", async () => {
   await fetchCommunityData();
   renderLibrary();

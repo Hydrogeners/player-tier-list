@@ -36,6 +36,31 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    // Admin category action: move a submission between "main" and "other"
+    if (data.action === "set_category" && data.voterId) {
+      var catTargetId = String(data.voterId).trim();
+      var newCategory = data.category === "other" ? "other" : "main";
+      var catRows = sheet.getDataRange().getValues();
+      for (var c = 1; c < catRows.length; c++) {
+        if (String(catRows[c][1]) === catTargetId) {
+          var existingPayload = {};
+          try {
+            existingPayload = JSON.parse(catRows[c][3] || "{}");
+          } catch (pe) {
+            existingPayload = {};
+          }
+          existingPayload.category = newCategory;
+          sheet.getRange(c + 1, 4).setValue(JSON.stringify(existingPayload));
+          return ContentService
+            .createTextOutput(JSON.stringify({ ok: true, voterId: catTargetId, category: newCategory }))
+            .setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: false, error: "not_found" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(["timestamp", "voterId", "voterName", "payload"]);
     }
@@ -88,6 +113,7 @@ function doGet() {
           timestamp: rows[i][0],
           voterId: rows[i][1],
           voterName: rows[i][2] || "Anonymous",
+          category: parsed.category === "other" ? "other" : "main",
           tiers: parsed.tiers || [],
           lists: parsed.lists || {}
         });

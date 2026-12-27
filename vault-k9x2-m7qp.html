@@ -104,6 +104,51 @@
     align-items: center;
   }
 
+  .filter-bar {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .filter-btn:hover { color: var(--text); }
+  .filter-btn.active {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .cat-badge {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .cat-badge.other {
+    background: rgba(245, 158, 11, 0.2);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+  }
+
   input[type="text"].input,
   input[type="password"].input {
     background: var(--surface);
@@ -297,6 +342,11 @@
   </header>
 
   <div class="kpis" id="kpis"></div>
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="main">Main</button>
+    <button class="filter-btn" data-filter="other">Other Tier Lists</button>
+  </div>
   <div id="listContainer"><div class="empty">Loading submissions from Google Sheets...</div></div>
 </div>
 
@@ -315,6 +365,7 @@ const DEFAULT_TIERS = [
 ];
 
 let submissions = [];
+let activeFilter = "all";
 
 async function sha256Hex(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -383,37 +434,39 @@ function parseMeta(sub) {
   return { creator: rawName, title: `${rawName}'s Tier List` };
 }
 
+function getCategory(sub) {
+  return sub && sub.category === "other" ? "other" : "main";
+}
+
 function render() {
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const mainCount = submissions.filter(s => getCategory(s) === "main").length;
+  const otherCount = submissions.filter(s => getCategory(s) === "other").length;
+
   const filtered = submissions.slice().reverse().filter(sub => {
+    if (activeFilter !== "all" && getCategory(sub) !== activeFilter) return false;
     if (!q) return true;
     const { creator, title } = parseMeta(sub);
     return creator.toLowerCase().includes(q) || title.toLowerCase().includes(q) || String(sub.voterId || "").toLowerCase().includes(q);
   });
 
-  const uniqueVoters = new Set(submissions.map(s => s.voterId || s.voterName)).size;
-  let totalPlacements = 0;
-  submissions.forEach(s => {
-    const tiers = Array.isArray(s.tiers) ? s.tiers : [];
-    const lists = s.lists || {};
-    tiers.forEach(t => { totalPlacements += (Array.isArray(lists[t.id]) ? lists[t.id].length : 0); });
-  });
-
   document.getElementById("kpis").innerHTML = `
     <div class="kpi"><div class="kpi-label">Total Submissions</div><div class="kpi-val">${submissions.length}</div></div>
-    <div class="kpi"><div class="kpi-label">Unique Voters</div><div class="kpi-val">${uniqueVoters}</div></div>
-    <div class="kpi"><div class="kpi-label">Total Placements</div><div class="kpi-val">${totalPlacements}</div></div>
+    <div class="kpi"><div class="kpi-label">Main (Counted)</div><div class="kpi-val" style="color:#86efac;">${mainCount}</div></div>
+    <div class="kpi"><div class="kpi-label">Other Tier Lists</div><div class="kpi-val" style="color:#fcd34d;">${otherCount}</div></div>
     <div class="kpi"><div class="kpi-label">Showing</div><div class="kpi-val">${filtered.length}</div></div>
   `;
 
   const container = document.getElementById("listContainer");
   if (!filtered.length) {
-    container.innerHTML = `<div class="empty">${submissions.length ? "No submissions match your search." : "No tier lists have been submitted yet."}</div>`;
+    container.innerHTML = `<div class="empty">${submissions.length ? "No submissions match this filter/search." : "No tier lists have been submitted yet."}</div>`;
     return;
   }
 
   container.innerHTML = filtered.map((sub, idx) => {
     const { creator, title } = parseMeta(sub);
+    const cat = getCategory(sub);
+    const isOther = cat === "other";
     const tiers = Array.isArray(sub.tiers) && sub.tiers.length ? sub.tiers : DEFAULT_TIERS;
     const lists = sOrEmpty(sub.lists);
     const dateStr = sub.timestamp ? new Date(sub.timestamp).toLocaleString() : "Unknown time";
@@ -434,15 +487,23 @@ function render() {
       `;
     }).join("");
 
+    const catBadge = isOther ? `<span class="cat-badge other">Other</span>` : "";
+    const moveBtnLabel = isOther ? "Restore to Main" : "Move to Other";
+    const moveBtnStyle = isOther
+      ? "background:rgba(34,197,94,0.16); border-color:rgba(34,197,94,0.45); color:#86efac;"
+      : "background:rgba(245,158,11,0.16); border-color:rgba(245,158,11,0.45); color:#fcd34d;";
+    const nextCat = isOther ? "main" : "other";
+
     return `
-      <div class="submission-block">
+      <div class="submission-block" style="${isOther ? "border-color:rgba(245,158,11,0.32);" : ""}">
         <div class="submission-head">
           <div>
-            <div class="sub-title">#${submissions.length - idx} · ${escapeHtml(title)}</div>
+            <div class="sub-title">#${submissions.length - idx} · ${escapeHtml(title)}${catBadge}</div>
             <div class="sub-meta">By <strong>${escapeHtml(creator)}</strong> · ${rankedCount} ranked · ${escapeHtml(dateStr)}</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span class="sub-id">${escapeHtml(sub.voterId || "no-id")}</span>
+            <button class="btn" style="${moveBtnStyle} padding:5px 10px; font-size:12px;" data-cat-id="${escapeHtml(sub.voterId || "")}" data-next-cat="${nextCat}">${moveBtnLabel}</button>
             <button class="btn" style="background:rgba(239,68,68,0.18); border-color:rgba(239,68,68,0.5); color:#fca5a5; padding:5px 10px; font-size:12px;" data-delete-id="${escapeHtml(sub.voterId || "")}">Delete</button>
           </div>
         </div>
@@ -450,6 +511,35 @@ function render() {
       </div>
     `;
   }).join("");
+
+  container.querySelectorAll("button[data-cat-id]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const voterId = btn.dataset.catId;
+      const category = btn.dataset.nextCat;
+      if (!voterId) return;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "set_category", voterId, category })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          await loadSubmissions();
+        } else {
+          alert("Could not update category — paste the latest google-apps-script.js into Apps Script and deploy a New version.");
+          btn.disabled = false;
+          btn.textContent = category === "other" ? "Move to Other" : "Restore to Main";
+        }
+      } catch (_) {
+        alert("Network error updating category.");
+        btn.disabled = false;
+        btn.textContent = category === "other" ? "Move to Other" : "Restore to Main";
+      }
+    });
+  });
 
   container.querySelectorAll("button[data-delete-id]").forEach(btn => {
     btn.addEventListener("click", async () => {
@@ -499,6 +589,14 @@ async function loadSubmissions() {
 }
 
 document.getElementById("searchInput").addEventListener("input", render);
+document.querySelectorAll("#filterBar .filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#filterBar .filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.dataset.filter;
+    render();
+  });
+});
 document.getElementById("refreshBtn").addEventListener("click", loadSubmissions);
 document.getElementById("exportAllBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(submissions, null, 2)], { type: "application/json" });
